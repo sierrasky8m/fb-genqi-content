@@ -160,7 +160,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 13;
+const VERSION = 14;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -554,33 +554,51 @@ SATU jadual dalam SATU code block, lajur tepat:
 - Slot Masa: 9:00 pg, 1:00 ptg, 8:30 mlm
 - Dalam Teks Iklan guna <br> untuk baris baru
 - Jangan tulis apa-apa lain di luar code block. JANGAN buat poster sekarang.`}
-function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau tulis post Threads untuk akaun aku. Buat 56 post (7 hari × 8 sehari), WAJIB ikut struktur di bawah.
+function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau tulis post Threads untuk akaun aku. Buat 56 post (7 hari × 8 sehari), WAJIB ikut struktur dan fakta di bawah. Jangan tulis general — setiap post mesti ada SATU butiran spesifik.
 
-BISNES (untuk kau faham, jangan masukkan semua dalam post)
+BISNES
 - SIERRA WELLNESS — GenQi Massage khusus LELAKI, terapis datang ke rumah (home-to-home)
-- Kawasan: Semenyih, Kajang, Bangi & sekitar. Terapis: Faizal
+- Kawasan: Semenyih, Kajang, Bangi, Nilai & sekitar. Terapis: Faizal. Slot ikut tempahan 9 pagi – 9 malam
 - WhatsApp: ${BIZ.wa} | Website: ${BIZ.web}
-- JANGAN sebut harga. JANGAN kata "sembuh/rawat penyakit" — guna "bantu legakan", "rasa ringan".
+- JANGAN sebut harga. JANGAN kata "sembuh/rawat/ubat penyakit". Ini sesi relaksasi & penjagaan diri, bukan rawatan perubatan. Guna "bantu legakan", "rasa ringan", "badan rasa panas & berpeluh".
+
+FAKTA TEKNOLOGI GENQI (guna untuk CONSIDERATION — pilih SATU fakta setiap post, terangkan dengan bahasa mudah)
+1. Peranti urutan BIO-ELEKTRIK (BES): gelombang yang meniru isyarat bio-elektrik badan sendiri
+2. DUAL FREKUENSI: 30 Hz fokus tisu setempat (titik lenguh), 60 Hz jangkauan lebih jauh
+3. 3 SALURAN serentak, setiap satu boleh dilaras — kepala peranti diletak terus di titik MERIDIAN
+4. Gelombang sampai ke kulit, otot, ligamen, saraf hingga ke tulang — bukan setakat urut permukaan
+5. EMPAT DAYA dalam satu sentuhan:
+   - Penetration: urutan dalam sampai lapisan otot asas
+   - Dispersion: tenaga merebak ikut laluan meridian
+   - Propulsion: bantu jajarkan sendi, otot, ligamen & tulang belakang (postur)
+   - Traction: rangsang metabolisme — badan berpeluh, tangan & kaki rasa panas
+6. 8 TEKNIK DALAM 1 PERANTI: rasa macam bekam angin, gua sha, akupunktur, kiropraktik, fisioterapi, kerusi urut & mesin pelangsingan — TANPA JARUM, tanpa lebam bekam
+7. Algoritma bio-elektrik BERPATEN, direka pakar meridian, diperhalusi lebih 1 juta sesi, kini generasi ke-3
+8. Sijil paten reka bentuk (CNIPA), laporan ujian & sijil keselamatan, BEBAS RADIASI
+9. Krim urut GINSENG MERAH 6 tahun, bebas alkohol
+10. Sesi 40 minit, terapis laras kekuatan ikut badan; saringan keselamatan dulu
+11. Tak sesuai untuk: sakit jantung serius, pacemaker, stent, bypass, pernah strok, tumor, epilepsi (tunjuk kita profesional & jujur)
+12. Terapis lelaki, datang ke rumah, privasi terjaga — tak perlu memandu, terus rehat lepas sesi
 
 STRUKTUR SETIAP HARI (8 post, ikut urutan)
-SESI 1 — INFO (beri nilai / maklumat)
-1. 8:00 pg — Social: tips umum hidup, BUKAN pasal servis (cth "3 tips nak tidur lena", "3 tips kekal sihat", "3 tips kurang stres")
-2. 10:00 pg — Awareness: info masalah badan yang berkait servis (lenguh, sakit belakang, kaki penat, tidur tak lena) — belum jual
-3. 12:00 tgh — Consideration: kenapa GenQi / urut di rumah sesuai, cara sesi berjalan, terapis lelaki, privasi
-4. 2:00 ptg — Conversion: ajak booking, CTA jelas (WhatsApp ${BIZ.wa})
-SESI 2 — PERTANYAAN (ulang 4 jenis, tapi dalam bentuk SOALAN untuk orang balas)
-5. 4:00 ptg — Social (soalan): cth "Korang kalau tengah serabut, buat apa?"
-6. 6:00 ptg — Awareness (soalan): cth "Siapa sini kerja duduk 8 jam, belakang rasa macam mana petang-petang?"
-7. 8:00 mlm — Consideration (soalan): cth "Korang lebih selesa urut kat rumah ke pergi kedai? Kenapa?"
-8. 10:00 mlm — Conversion (soalan + CTA): cth "Esok cuti, ada yang nak badan ringan sebelum minggu baru? DM atau WhatsApp ${BIZ.wa}"
+SESI 1 — INFO
+1. 8:00 pg — SOCIAL: "3 tips…" hidup/sihat/bahagia, BUKAN pasal servis (cth 3 tips tidur lena, 3 tips kurang stres, 3 tips jaga belakang masa memandu). Format 1. 2. 3.
+2. 10:00 pg — AWARENESS: DIDIK pasal SATU masalah badan secara terperinci — PUNCA, TANDA dan APA JADI kalau dibiar. Belum jual, tak sebut GenQi. Topik bergilir: duduk/memandu lama & tulang belakang, otot tegang & simpul (knot), lenguh bahu-leher sebab phone/laptop, kaki penat berdiri lama, peredaran darah lemah (tangan kaki sejuk, kebas), tidur tak lena sebab otot tak rehat, stres & badan tegang, kerja berat/angkat barang, lepas gym/futsal. Cth: "Duduk 8 jam sehari buat otot pinggul memendek & tarik pinggang bawah. Tu sebab petang-petang rasa macam nak patah. Ramai ingat penat biasa."
+3. 12:00 tgh — CONSIDERATION: terangkan SATU fakta teknologi GenQi (senarai di atas) dengan detail & kaitkan dengan masalah tadi. Kenapa ia lain dari urut biasa / bekam / kerusi urut. Cth: "Urut biasa kerja kat permukaan otot. GenQi guna gelombang bio-elektrik 30Hz & 60Hz yang sampai ke ligamen & saraf. Sebab tu ramai rasa badan panas & berpeluh walaupun tak bergerak."
+4. 2:00 ptg — CONVERSION: ajak booking, sebut 1 kelebihan (home-to-home / terapis lelaki / 40 minit / tanpa jarum), CTA jelas WhatsApp ${BIZ.wa} atau isi borang di ${BIZ.web}
+SESI 2 — PERTANYAAN (4 jenis sama, dalam bentuk SOALAN supaya orang balas)
+5. 4:00 ptg — SOCIAL soalan: cth "Korang kalau tengah serabut, buat apa?"
+6. 6:00 ptg — AWARENESS soalan (spesifik): cth "Siapa kerja duduk depan laptop, bahu kanan ke kiri yang selalu keras?"
+7. 8:00 mlm — CONSIDERATION soalan (sebut 1 fakta teknologi): cth "Pernah cuba urutan yang rasa macam bekam tapi tanpa jarum & tak lebam? Korang percaya ke tak?"
+8. 10:00 mlm — CONVERSION soalan + CTA: cth "Esok weekend, siapa nak badan ringan sebelum minggu baru? WhatsApp ${BIZ.wa}"
 
 GAYA (WAJIB)
-- PENDEK: Sesi 2 = 1–2 ayat (≤150 aksara). Sesi 1 = maksimum 3 baris pendek (≤250 aksara); tips boleh guna 1. 2. 3.
-- Setiap post ada HOOK di ayat pertama yang buat orang berhenti scroll / nak balas
+- PENDEK tapi PADAT: Social & Conversion ≤200 aksara; Awareness & Consideration ≤400 aksara (ada isi); Sesi 2 = 1–2 ayat ≤150 aksara
+- Ayat pertama = HOOK yang buat orang berhenti scroll (fakta mengejut, soalan, "ramai tak tahu…")
 - Tulis macam lelaki Melayu biasa berborak kat Threads: santai, bahasa pasar sikit (tak, kot, je, korang), BUKAN bunyi iklan, BUKAN bunyi AI
-- Jangan guna: "jom rebut", "tawaran istimewa", "anda", "tingkatkan", "pengalaman terbaik"
+- Jangan guna: "jom rebut", "tawaran istimewa", "anda", "tingkatkan", "pengalaman terbaik", "revolusi"
 - Maksimum 1 emoji
-- Topik setiap hari lain-lain, jangan ulang ayat pembuka
+- 7 hari = 7 topik Awareness berbeza & 7 fakta Consideration berbeza, jangan ulang
 
 FORMAT JAWAPAN
 Jadual dalam code block, lajur tepat:
