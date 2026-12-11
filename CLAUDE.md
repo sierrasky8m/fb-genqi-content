@@ -87,6 +87,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 4. Semak kini GANTI pratonton lama (bukan tambah) — elak post berganda bila tampal 2 kali. Fail: index.html (bParse), sw.js (fg-v4), CLAUDE.md.
 - 2026-12-11: Versi 3. Jadual 7 hari (tambah Sabtu F, Ahad G; D tanpa Putrajaya/Nilai). Ubah SLOTS & weeklyPrompt. Fail: index.html, sw.js (fg-v3), CLAUDE.md.
 - 2026-12-11: Versi 2. Prompt ChatGPT dalam app: kad Langkah 1 (prompt konten mingguan), butang Buat poster setiap kad (prompt poster + gambar mesin), Tetapan Maklumat bisnes (WhatsApp, website, gambar mesin). Fungsi: weeklyPrompt, posterPrompt, toChatGPT, copySync, renderBiz. Fail: index.html, sw.js (fg-v2), CLAUDE.md.
 - 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Repo fb-genqi-content (public) & fb-genqi-data (private, folder posts/ posters/) dicipta; GitHub Pages aktif. Belum: Faizal buat token fine-grained & masukkan dalam Tetapan.

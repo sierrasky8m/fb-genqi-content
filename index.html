@@ -144,7 +144,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 3;
+const VERSION = 4;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -297,7 +297,7 @@ $('#bParse').onclick=()=>{
   const v=$('#paste').value;if(!v.trim())return toast(t('empty'));
   let r=parsePaste(v);
   if(r===null){r=[norm({text:v})];toast(t('noRows'),3500)}else toast(t('parsedN',r.length));
-  PV=PV.concat(r);savePv();$('#paste').value='';renderPv();
+  PV=r;savePv();$('#paste').value='';renderPv(); // ganti (bukan tambah) supaya tampal berulang tak jadi berganda
 };
 $('#bManual').onclick=()=>{PV.push(norm({}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
 $('#bClear').onclick=()=>{if(confirm(t('confirmClear'))){PV=[];savePv();renderPv()}};
