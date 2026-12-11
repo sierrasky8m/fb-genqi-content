@@ -183,7 +183,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 19;
+const VERSION = 20;
 // ---------- i18n ----------
 const I = {
 ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Disimpan dalam GitHub (repo private), bukan dalam phone. Gambar dikecilkan auto. Video maksimum 25MB (klip pendek).',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar / video',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -458,10 +458,11 @@ function renderM(){
   L.innerHTML='';
   it.forEach(f=>{const d=document.createElement('div');d.className='mitem';const v=isVid(f.name);
     d.innerHTML=(v?`<button class="mv" data-play>▶</button>`:`<img class="mv" data-p="${esc(f.path)}" alt="">`)+
-      `<div class="mn">${esc(f.name.replace(/^media\//,''))} · ${(f.size/1048576).toFixed(1)}MB</div><div class="row"><button class="btn sec" data-dl>${t('mDl')}</button><button class="btn red" data-del>${t('mDel')}</button></div>`;
+      `<div class="mn">${esc(f.name.replace(/^media\//,''))} · ${(f.size/1048576).toFixed(1)}MB</div><div class="row"><button class="btn red" data-del>${t('mDel')}</button></div>`;
     const im=d.querySelector('img');if(im){mObs?mObs.observe(im):blobUrl(f.path).then(u=>im.src=u)}
     const pl=d.querySelector('[data-play]');if(pl)pl.onclick=async()=>{pl.textContent='…';try{const u=await blobUrl(f.path);const vd=document.createElement('video');vd.className='mv';vd.controls=true;vd.playsInline=true;vd.src=u;pl.replaceWith(vd);vd.play()}catch(e){pl.textContent='⚠';toast(e.message,4000)}};
-    d.querySelector('[data-dl]').onclick=async()=>{try{const a=document.createElement('a');a.href=await blobUrl(f.path);a.download=f.name;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message,4000)}};
+    if(im)im.onclick=()=>{if(!im.src)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center';
+      o.innerHTML=`<img src="${im.src}" style="max-width:100%;max-height:100%;object-fit:contain">`;o.onclick=()=>o.remove();document.body.appendChild(o)};
     d.querySelector('[data-del]').onclick=async()=>{if(!confirm(t('mDelQ')))return;try{await gh(f.path,{method:'DELETE',body:JSON.stringify({message:'Padam media '+f.name,sha:f.sha})});M.items=M.items.filter(x=>x.path!==f.path);renderM()}catch(e){toast(e.message,5000)}};
     L.appendChild(d)});
 }

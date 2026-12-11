@@ -73,7 +73,7 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
 ## Media (tab `t-media` dalam app Konten)
 - Faizal simpan gambar & video GenQi untuk konten. Fail dalam `fb-genqi-data/media/` (GitHub, bukan phone). Gambar → `toJpeg` 1600px; video ≤25MB (klip pendek) upload terus. Nama fail ikut tarikh + nota slug.
-- Senarai guna Contents API (`gh('media')`), papar melalui blob URL (repo private), lazy load `IntersectionObserver`. Butang Simpan (muat turun) & Padam.
+- Senarai guna Contents API (`gh('media')`), papar melalui blob URL (repo private), lazy load `IntersectionObserver`. Tekan gambar = paparan penuh; butang Padam sahaja (butang Simpan dibuang — Faizal tak perlu muat turun).
 - Claude: bila buat konten, rujuk `media/` dulu untuk gambar sebenar.
 
 ## App Pelanggan (CRM) — `crm/`
@@ -114,6 +114,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 20. Media: buang butang Simpan; tekan gambar untuk paparan penuh. Fail: index.html, sw.js (fg-v20), CLAUDE.md.
 - 2026-12-11: Versi 19. Baiki tab Media: id input `mFile` bertembung dengan input gambar mesin di Tetapan → upload Media tersimpan sebagai gambar mesin (BIZ.img). Input Media kini `#mediaFile`. Fail: index.html, sw.js (fg-v19), CLAUDE.md.
 - 2026-12-11: Versi 18. Tab Media (upload gambar/video ≤25MB ke media/, grid, main video, simpan, padam). Fungsi: loadM, renderM, blobUrl, readB64. Fail: index.html, sw.js (fg-v18), CLAUDE.md.
 - 2026-12-11: Versi 17 / CRM v3. Tab Jawapan (library soalan + Salin), 14 jawapan awal dari website. Fail: crm/index.html, sw.js (fg-v17), index.html (VERSION), CLAUDE.md.
