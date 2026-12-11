@@ -93,6 +93,13 @@ nav button.on{color:var(--g)}
     <div id="lList"></div>
   </section>
 
+  <!-- JAWAPAN -->
+  <section class="tab" id="t-ans">
+    <div class="row" style="margin-bottom:10px"><input id="aq" data-ip="ansSearch"><button class="btn sec" id="bNewAns" style="flex:none" data-i="newAns"></button></div>
+    <div id="ansEdit"></div>
+    <div id="ansList"></div>
+  </section>
+
   <!-- HANTAR -->
   <section class="tab" id="t-send">
     <div id="sendSetup">
@@ -148,19 +155,20 @@ nav button.on{color:var(--g)}
 <nav>
   <button data-t="add" class="on" data-i="nAdd"></button>
   <button data-t="list" data-i="nList"></button>
+  <button data-t="ans" data-i="nAns"></button>
   <button data-t="send" data-i="nSend"></button>
   <button data-t="set" data-i="nSet"></button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const VERSION = 2;
-const FILE = 'leads/leads.json', TFILE = 'leads/templates.json';
+const VERSION = 3;
+const FILE = 'leads/leads.json', TFILE = 'leads/templates.json', AFILE = 'leads/answers.json';
 const SRC = ['Threads','FB','Referral'];
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Pelanggan GenQi',nAdd:'Tambah',nList:'Senarai',nSend:'Hantar',nSet:'Tetapan',
+ms:{nAns:'Jawapan',ansSearch:'Cari soalan…',newAns:'+ Baru',ansQ:'Soalan',ansA:'Jawapan',copy:'Salin',copied:'Disalin — tampal dalam WhatsApp',ansDelQ:'Padam jawapan ini?',noAns:'Tiada jawapan',title:'Pelanggan GenQi',nAdd:'Tambah',nList:'Senarai',nSend:'Hantar',nSet:'Tetapan',
 addH:'Tambah pelanggan',phone:'No. WhatsApp',name:'Nama',source:'Dari mana',paste:'Tampal',save:'Simpan',
 recentH:'Baru ditambah',badPhone:'Nombor tak sah',needSrc:'Pilih dari mana',saved:'Disimpan',dupUpd:'Nombor sudah ada — dikemas kini',
 searchPh:'Cari nama / nombor…',all:'Semua',cntN:n=>n+' pelanggan',empty:'Tiada pelanggan',
@@ -172,7 +180,7 @@ openWa:'Buka WhatsApp & hantar',runHint:'WhatsApp terbuka dengan mesej siap. Tek
 runPos:(i,n)=>'Pelanggan '+i+' / '+n,skip:'Langkau',stop:'Berhenti',doneN:n=>'Siap. '+n+' mesej dibuka.',
 setH:'Sambungan GitHub',setHint:'Guna token yang sama dengan app Konten FB. Data dalam repo private fb-genqi-data (folder leads/).',
 reload:'Muat semula data',needSet:'Masukkan token dalam Tetapan',err:'Ralat: ',lastSent:'Terakhir',ver:'Versi '},
-en:{title:'GenQi Customers',nAdd:'Add',nList:'List',nSend:'Send',nSet:'Settings',
+en:{nAns:'Answers',ansSearch:'Search questions…',newAns:'+ New',ansQ:'Question',ansA:'Answer',copy:'Copy',copied:'Copied — paste in WhatsApp',ansDelQ:'Delete this answer?',noAns:'No answers',title:'GenQi Customers',nAdd:'Add',nList:'List',nSend:'Send',nSet:'Settings',
 addH:'Add customer',phone:'WhatsApp no.',name:'Name',source:'Source',paste:'Paste',save:'Save',
 recentH:'Recently added',badPhone:'Invalid number',needSrc:'Choose a source',saved:'Saved',dupUpd:'Number exists — updated',
 searchPh:'Search name / number…',all:'All',cntN:n=>n+' customer(s)',empty:'No customers',
@@ -194,7 +202,7 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  renderAdd();renderList();renderSend();
+  renderAdd();renderList();renderSend();renderAns();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -225,11 +233,26 @@ const TPL0=[
  {id:'hi',name:'Say Hi',text:'Salam {nama}, Faizal dari SIERRA WELLNESS 👋 Terima kasih sebab WhatsApp. Ada apa-apa saya boleh bantu?'},
  {id:'rem',name:'Reminder',text:'Salam {nama}, Faizal sini. Sekadar ingatkan sesi GenQi awak. Kalau nak tukar masa, balas je mesej ni ya.'},
  {id:'promo',name:'Promo',text:'Salam {nama}, Faizal dari SIERRA WELLNESS.\n[tulis promo di sini]\nWhatsApp je untuk booking.\n\n(Balas STOP kalau tak nak terima promo lagi.)'}];
-const D={L:{file:FILE,data:JSON.parse(localStorage.getItem('crm_cache')||'[]'),sha:null},T:{file:TFILE,data:JSON.parse(localStorage.getItem('crm_tpls')||'null')||TPL0,sha:null}};
-const cacheKey={L:'crm_cache',T:'crm_tpls'};
+const A0=[
+ {id:'a1',q:'Apa itu GenQi Massage?',a:'GenQi ni urutan guna peranti bio-elektrik. Gelombangnya tiru isyarat bio-elektrik badan sendiri, sampai ke otot, ligamen & saraf — bukan setakat urut permukaan. Ramai rasa badan panas & berpeluh, lepas tu badan rasa ringan.'},
+ {id:'a2',q:'Berapa harga?',a:'Sesi 40 minit RM150. Ambil 2 sesi RM250 (jimat RM50). Caj pengangkutan ke rumah RM20 setiap kali datang.'},
+ {id:'a3',q:'Berapa lama satu sesi?',a:'Satu sesi 40 minit. Saya datang awal sikit untuk setup mesin.'},
+ {id:'a4',q:'Kawasan mana boleh datang?',a:'Saya cover Semenyih, Kajang, Bangi, Nilai & kawasan sekitar. Awak kat area mana ya? Saya semak boleh datang atau tak.'},
+ {id:'a5',q:'Waktu operasi / bila boleh?',a:'Ikut slot tempahan, dari 9 pagi sampai 9 malam setiap hari. Awak nak hari & masa bila? Saya semak slot kosong.'},
+ {id:'a6',q:'Untuk perempuan boleh?',a:'Maaf ya, servis ni khas untuk lelaki sahaja.'},
+ {id:'a7',q:'Ada kedai / perlu datang ke mana?',a:'Tak ada kedai. Saya datang terus ke rumah awak (home-to-home). Awak cuma sediakan ruang yang selesa & ada privasi.'},
+ {id:'a8',q:'Sakit tak? Pakai jarum?',a:'Tak pakai jarum & tak ada lebam macam bekam. Rasa macam getaran & hangat. Kekuatan saya laras ikut keselesaan awak.'},
+ {id:'a9',q:'Selamat ke?',a:'Peranti ada sijil keselamatan & paten, bebas radiasi. Sebelum sesi saya buat saringan ringkas dulu. Tak sesuai untuk yang ada sakit jantung serius, pacemaker, stent, bypass, pernah strok, tumor atau epilepsi.'},
+ {id:'a10',q:'Boleh rawat sakit (belakang/lutut/dll)?',a:'Sesi ni untuk relaksasi & penjagaan diri, bukan rawatan perubatan. Ramai rasa badan lebih ringan & kurang lenguh lepas sesi. Kalau ada masalah kesihatan serius, elok rujuk doktor dulu.'},
+ {id:'a11',q:'Kena sediakan apa?',a:'Cuma ruang yang selesa & privasi. Mesin GenQi & krim urut ginseng merah saya bawa sendiri.'},
+ {id:'a12',q:'Beza dengan urut biasa?',a:'Urut biasa kerja kat permukaan otot. GenQi guna 2 frekuensi (30Hz & 60Hz) dengan 3 saluran serentak di titik meridian — gabung rasa macam bekam angin, gua sha & urut dalam satu sesi, tanpa jarum.'},
+ {id:'a13',q:'Macam mana nak booking?',a:'Senang je. Bagi saya:\n1. Nama\n2. Kawasan / alamat\n3. Hari & masa yang awak nak\nSaya sahkan slot terus.'},
+ {id:'a14',q:'Ada pakej lain?',a:'Ada beberapa pakej penjagaan, termasuk pakej pelangsingan badan. Awak nak fokus untuk apa? Saya cadangkan yang sesuai.'}];
+const D={A:{file:AFILE,data:JSON.parse(localStorage.getItem('crm_ans')||'null')||A0,sha:null},L:{file:FILE,data:JSON.parse(localStorage.getItem('crm_cache')||'[]'),sha:null},T:{file:TFILE,data:JSON.parse(localStorage.getItem('crm_tpls')||'null')||TPL0,sha:null}};
+const cacheKey={L:'crm_cache',T:'crm_tpls',A:'crm_ans'};
 async function load(){
-  try{for(const k of ['L','T']){const f=await gh(D[k].file,{allow404:true});if(f){D[k].data=JSON.parse(b64d(f.content));D[k].sha=f.sha}localStorage.setItem(cacheKey[k],JSON.stringify(D[k].data))}
-    renderAdd();renderList();renderSend()}catch(e){toast(t('err')+e.message,4000)}
+  try{for(const k of ['L','T','A']){const f=await gh(D[k].file,{allow404:true});if(f){D[k].data=JSON.parse(b64d(f.content));D[k].sha=f.sha}localStorage.setItem(cacheKey[k],JSON.stringify(D[k].data))}
+    renderAdd();renderList();renderSend();renderAns()}catch(e){toast(t('err')+e.message,4000)}
 }
 let q0=Promise.resolve();
 function save(k,msg){ // simpan berturutan; konflik → muat semula & gabung ikut id/updatedAt
@@ -291,6 +314,31 @@ function renderList(){
     box.appendChild(d)});
 }
 $('#q').oninput=renderList;
+
+// ---------- JAWAPAN ----------
+let AEDIT=null;
+function copyText(x){const a=document.createElement('textarea');a.value=x;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,x.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(x);toast(t('copied'))}
+function renderAns(){
+  const eb=$('#ansEdit');
+  if(AEDIT){eb.innerHTML=`<div class="card" style="border-color:var(--g2)"><label>${t('ansQ')}</label><input data-q value="${esc(AEDIT.q)}"><label>${t('ansA')}</label><textarea data-a rows="5">${esc(AEDIT.a)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" data-s>${t('save')}</button><button class="btn sec" data-c>${t('cancel')}</button>${AEDIT._old?`<button class="btn red" data-d>${t('del')}</button>`:''}</div></div>`;
+    eb.querySelector('[data-s]').onclick=()=>{const q=eb.querySelector('[data-q]').value.trim(),a=eb.querySelector('[data-a]').value.trim();if(!q||!a)return;
+      const X=D.A.data,i=X.findIndex(z=>z.id===AEDIT.id),o={id:AEDIT.id,q,a,updatedAt:now()};i>=0?X[i]=o:X.unshift(o);AEDIT=null;save('A','Jawapan: '+q);renderAns()};
+    eb.querySelector('[data-c]').onclick=()=>{AEDIT=null;renderAns()};
+    const d=eb.querySelector('[data-d]');if(d)d.onclick=()=>{if(!confirm(t('ansDelQ')))return;D.A.data=D.A.data.filter(z=>z.id!==AEDIT.id);AEDIT=null;save('A','Jawapan: padam');renderAns()};
+  }else eb.innerHTML='';
+  const q=$('#aq').value.toLowerCase().trim();
+  const it=D.A.data.filter(x=>!q||(x.q+' '+x.a).toLowerCase().includes(q));
+  const box=$('#ansList');box.innerHTML=it.length?'':`<div class="empty">${t('noAns')}</div>`;
+  it.forEach(x=>{const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<b>${esc(x.q)}</b><div class="msg">${esc(x.a)}</div><div class="row"><button class="btn" data-cp>${t('copy')}</button><button class="btn sec" style="flex:none" data-e>${t('edit')}</button></div>`;
+    d.querySelector('[data-cp]').onclick=()=>copyText(x.a);
+    d.querySelector('[data-e]').onclick=()=>{AEDIT={...x,_old:true};renderAns();window.scrollTo(0,0)};
+    box.appendChild(d)});
+}
+$('#aq').oninput=renderAns;
+$('#bNewAns').onclick=()=>{AEDIT={id:uid(),q:'',a:''};renderAns();$('#ansEdit [data-q]').focus()};
 
 // ---------- HANTAR ----------
 let CUR=null,SF='all',EXC=new Set(),RUN=null,EDIT=null; // EXC = pelanggan yang dinyahtanda (lalai: semua ditanda)
