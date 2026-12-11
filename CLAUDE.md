@@ -71,11 +71,10 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
 ## App Pelanggan (CRM) — `crm/`
 - URL: https://sierrasky8m.github.io/fb-genqi-content/crm/ (PWA berasingan, manifest sendiri, guna `../sw.js`).
-- Tujuan: simpan nombor pelanggan yang WhatsApp terus (bukan WhatsApp Business/API). Faizal salin chat/nombor dari WhatsApp → tampal → `parsePaste` cari nombor MY (`normPhone` → `60xxxxxxxxx`) + nama/mesej.
-- Data: `fb-genqi-data/leads/leads.json` (satu fail array). Token sama (`fg_set`). Cache `crm_cache`, templat `crm_tpl`.
-- Medan: `id, name, phone, area, source, status (Tanya|Booking|Selesai|Tetap|STOP), session (YYYY-MM-DDTHH:mm), promo (bool), note, createdAt, updatedAt, sent:[{t,at}]`.
-- Hantar: 4 templat (remind / tanya / follow / promo) + sasaran auto (`targets`). Mod giliran: satu butang buka `wa.me/<no>?text=` untuk setiap pelanggan berturutan (bukan blast automatik — elak ban). STOP & promo=false tak dapat promo (PDPA).
-- `save()` berturutan; konflik 409 → muat semula & gabung ikut `id`/`updatedAt`.
+- RINGKAS (kehendak Faizal): Tambah = tampal nombor + taip nama + pilih sumber (Threads | FB | Referral) → Simpan. JANGAN tambah medan lain tanpa tanya Faizal dulu.
+- Data: `fb-genqi-data/leads/leads.json` `[{id,name,phone(60…),source,createdAt,updatedAt,sent:[{t,at}]}]`; template `leads/templates.json` `[{id,name,text,updatedAt}]` (Faizal cipta/ubah/padam sendiri; `{nama}` diganti). Token sama (`fg_set`). Cache `crm_cache`, `crm_tpls`.
+- Hantar: pilih template → tapis sumber → tanda pelanggan (lalai semua; `EXC` = dinyahtanda) → mod giliran `wa.me/<no>?text=` satu per satu (bukan blast — elak ban).
+- `save(k)` berturutan; konflik 409 → muat semula & gabung ikut `id`/`updatedAt`.
 
 ## Tech stack
 HTML + CSS + vanilla JS dalam `index.html`. GitHub REST API. Hosting: GitHub Pages.
@@ -107,6 +106,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 16 / CRM v2. CRM diringkaskan: tambah (nombor, nama, sumber Threads/FB/Referral) sahaja; template mesej boleh dicipta sendiri (templates.json); buang parser chat, status, sesi, kawasan. Fail: crm/index.html, sw.js (fg-v16), index.html (VERSION), CLAUDE.md.
 - 2026-12-11: Versi 15. App Pelanggan baru `crm/` (index.html, manifest.webmanifest): tampal dari WhatsApp, senarai, hantar reminder/promo giliran wa.me. sw.js (fg-v15) cache crm. Belum: ikon khas CRM.
 - 2026-12-11: Versi 14. `threadsPrompt`: 12 fakta teknologi GenQi (BES, 30/60Hz, 3 saluran, 4 daya, 8 teknik tanpa jarum, paten, ginseng) + arahan Awareness terperinci. Fail: index.html, sw.js (fg-v14), CLAUDE.md.
 - 2026-12-11: Versi 13. `threadsPrompt` ikut struktur 4 konten × 2 sesi (Social/Awareness/Consideration/Conversion; sesi 2 dalam bentuk soalan). Fail: index.html, sw.js (fg-v13), CLAUDE.md.
