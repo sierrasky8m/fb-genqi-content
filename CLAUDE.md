@@ -79,4 +79,4 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
-- 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Belum: Faizal cipta 2 repo + token; GitHub Pages.
+- 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Repo fb-genqi-content (public) & fb-genqi-data (private, folder posts/ posters/) dicipta; GitHub Pages aktif. Belum: Faizal buat token fine-grained & masukkan dalam Tetapan.
