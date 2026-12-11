@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pelanggan GenQi</title>
+<meta name="theme-color" content="#0f5132">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--g:#0f5132;--g2:#198754;--bg:#f4f6f5;--card:#fff;--tx:#1d2420;--mut:#6b7570;--bd:#dfe5e2;--red:#b42318;--amb:#b54708;--wa:#25d366}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header small{opacity:.7;font-size:11px;display:block;font-weight:400}
+.lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;padding:5px 9px;font-size:12px;font-weight:600}
+.lang button.on{background:#fff;color:var(--g)}
+main{padding:12px;max-width:680px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+p.hint,.hint{color:var(--mut);font-size:13px;margin:4px 0 10px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+textarea{min-height:90px;resize:vertical}
+#paste{min-height:150px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:600;background:var(--g2);color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:#e7eeea;color:var(--g)}
+.btn.red{background:#fde8e6;color:var(--red)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.full{width:100%}
+.btn.big{padding:16px;font-size:17px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:12px 0;font:inherit;font-size:13px;font-weight:600;color:var(--mut)}
+nav button.on{color:var(--g)}
+.tab{display:none}.tab.on{display:block}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#e7eeea;color:var(--g)}
+.b-Tanya{background:#fff4e5;color:var(--amb)}.b-Booking{background:#e0ecff;color:#1849a9}.b-STOP{background:#fde8e6;color:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:13px}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.lead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lead b{display:block}
+.lead small{color:var(--mut);font-size:12px}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.chk input{width:22px;height:22px;flex:none}
+.chk:last-child{border:0}
+.cb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.cb input{width:20px;height:20px}
+.msg{white-space:pre-wrap;background:#e7f8ee;border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.new{border-left:4px solid var(--g2)}
+.dup{border-left:4px solid var(--amb)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2420;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-i="title"></span><small id="ver"></small></h1>
+  <div class="lang"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
+</header>
+
+<main>
+  <!-- TAMBAH -->
+  <section class="tab on" id="t-add">
+    <div class="card">
+      <h2 data-i="addH"></h2>
+      <p class="hint" data-i="addHint"></p>
+      <textarea id="paste" data-ip="pastePh"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sec" id="bClip" data-i="fromClip"></button>
+        <button class="btn" id="bParse" data-i="parse"></button>
+      </div>
+      <button class="btn sec full" id="bManual" style="margin-top:8px" data-i="manual"></button>
+    </div>
+    <div id="pvList"></div>
+    <button class="btn full" id="bSaveNew" style="display:none"></button>
+  </section>
+
+  <!-- SENARAI -->
+  <section class="tab" id="t-list">
+    <input id="q" data-ip="searchPh" style="margin-bottom:10px">
+    <div class="chips" id="fStat"></div>
+    <div class="hint" id="cnt"></div>
+    <div id="lList"></div>
+  </section>
+
+  <!-- HANTAR -->
+  <section class="tab" id="t-send">
+    <div id="sendSetup">
+      <div class="card">
+        <h2 data-i="sendH"></h2>
+        <div class="chips" id="tplChips"></div>
+        <p class="hint" id="tplHint"></p>
+        <label data-i="msgLbl"></label>
+        <textarea id="tplText" rows="5"></textarea>
+        <p class="hint" data-i="varsHint"></p>
+      </div>
+      <div class="card">
+        <div class="row" style="align-items:center"><h2 style="margin:0" data-i="toH"></h2>
+          <button class="btn sec" id="bAll" style="flex:none;padding:6px 10px;font-size:13px" data-i="all"></button></div>
+        <div id="tgtList"></div>
+      </div>
+      <button class="btn wa full big" id="bStart"></button>
+    </div>
+    <div id="sendRun" style="display:none">
+      <div class="card">
+        <div class="hint" id="runPos"></div>
+        <h2 id="runName"></h2>
+        <div class="msg" id="runMsg"></div>
+        <a class="btn wa full big" id="runGo" target="_blank" rel="noopener" data-i="openWa"></a>
+        <p class="hint" data-i="runHint"></p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sec" id="runSkip" data-i="skip"></button>
+          <button class="btn red" id="runStop" data-i="stop"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TETAPAN -->
+  <section class="tab" id="t-set">
+    <div class="card">
+      <h2 data-i="setH"></h2>
+      <p class="hint" data-i="setHint"></p>
+      <label>Token GitHub</label>
+      <input id="sTok" type="password" autocomplete="off" placeholder="github_pat_...">
+      <div class="grid2">
+        <div><label>Owner</label><input id="sOwn"></div>
+        <div><label>Repo</label><input id="sRepo"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="bSave" data-i="save"></button>
+        <button class="btn sec" id="bReload" data-i="reload"></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i="tplH"></h2>
+      <p class="hint" data-i="tplSetHint"></p>
+      <button class="btn red full" id="bTplReset" data-i="tplReset"></button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-t="add" class="on" data-i="nAdd"></button>
+  <button data-t="list" data-i="nList"></button>
+  <button data-t="send" data-i="nSend"></button>
+  <button data-t="set" data-i="nSet"></button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const VERSION = 1;
+const FILE = 'leads/leads.json';
+const STATUS = ['Tanya','Booking','Selesai','Tetap','STOP'];
+const SOURCES = ['WhatsApp','Facebook','Threads','FB Group','Website','Kawan'];
+
+// ---------- i18n ----------
+const I={
+ms:{title:'Pelanggan GenQi',nAdd:'Tambah',nList:'Senarai',nSend:'Hantar',nSet:'Tetapan',
+addH:'Tampal dari WhatsApp',addHint:'Dalam WhatsApp: tekan lama mesej pelanggan → Salin (atau Info kenalan → salin nombor). Tampal di sini → Semak. Sistem cari nama & nombor sendiri. Boleh tampal banyak sekali gus.',
+pastePh:'Tampal chat / nombor di sini…',fromClip:'Tampal dari clipboard',parse:'Semak',manual:'+ Tambah manual',
+name:'Nama',phone:'No. WhatsApp',area:'Kawasan',source:'Sumber',status:'Status',session:'Tarikh & masa sesi',note:'Nota',promo:'Setuju terima promo',
+st:{Tanya:'Tanya',Booking:'Booking',Selesai:'Selesai',Tetap:'Pelanggan tetap',STOP:'STOP (jangan hantar)'},
+isNew:'Baru',isDup:'Sudah ada — akan dikemas kini',remove:'Buang',saveN:n=>'Simpan '+n+' pelanggan',saved:'Disimpan',
+noPhone:'Tiada nombor dijumpai. Guna + Tambah manual.',foundN:n=>n+' nombor dijumpai',needPhone:'Ada kad tanpa nombor yang sah',
+searchPh:'Cari nama / nombor / kawasan…',all:'Semua',cntN:n=>n+' pelanggan',empty:'Tiada pelanggan',
+chat:'WhatsApp',edit:'Ubah',del:'Padam',delQ:'Padam pelanggan ini?',update:'Simpan',cancel:'Batal',
+sendH:'1. Pilih jenis mesej',msgLbl:'Mesej (boleh ubah)',varsHint:'{nama} = nama pelanggan, {tarikh} / {masa} = sesi. Mesej disimpan untuk kali seterusnya.',
+toH:'2. Hantar kepada',startN:n=>'Mula hantar ('+n+')',none:'Tiada pelanggan untuk mesej ini',
+tpl:{remind:'Reminder sesi',tanya:'Follow-up tanya',follow:'Lepas sesi',promo:'Promo'},
+tplHint:{remind:'Pelanggan Booking yang sesi hari ini / esok.',tanya:'Status Tanya yang belum booking (lebih 1 hari).',follow:'Status Selesai, sesi 2–14 hari lepas.',promo:'Hanya yang setuju terima promo & bukan STOP.'},
+openWa:'Buka WhatsApp & hantar',runHint:'WhatsApp terbuka dengan mesej siap. Tekan Send, kemudian kembali ke app ini — pelanggan seterusnya terus keluar.',
+runPos:(i,n)=>'Pelanggan '+i+' / '+n,skip:'Langkau',stop:'Berhenti',doneN:n=>'Siap. '+n+' mesej dibuka.',
+setH:'Sambungan GitHub',setHint:'Guna token yang sama dengan app Konten FB. Data disimpan dalam repo private fb-genqi-data (leads/leads.json).',
+save:'Simpan',reload:'Muat semula data',tplH:'Mesej templat',tplSetHint:'Mesej templat diubah terus dalam tab Hantar.',tplReset:'Set semula semua mesej ke asal',
+loading:'Memuatkan…',needSet:'Masukkan token dalam Tetapan',err:'Ralat: ',lastSent:'Mesej terakhir',ver:'Versi '},
+en:{title:'GenQi Customers',nAdd:'Add',nList:'List',nSend:'Send',nSet:'Settings',
+addH:'Paste from WhatsApp',addHint:'In WhatsApp: long-press the customer message → Copy (or Contact info → copy number). Paste here → Check. The system finds names & numbers itself. You can paste many at once.',
+pastePh:'Paste chat / numbers here…',fromClip:'Paste from clipboard',parse:'Check',manual:'+ Add manually',
+name:'Name',phone:'WhatsApp no.',area:'Area',source:'Source',status:'Status',session:'Session date & time',note:'Note',promo:'Agrees to receive promos',
+st:{Tanya:'Enquiry',Booking:'Booked',Selesai:'Done',Tetap:'Regular',STOP:'STOP (do not send)'},
+isNew:'New',isDup:'Already exists — will be updated',remove:'Remove',saveN:n=>'Save '+n+' customer(s)',saved:'Saved',
+noPhone:'No number found. Use + Add manually.',foundN:n=>n+' number(s) found',needPhone:'A card has no valid number',
+searchPh:'Search name / number / area…',all:'All',cntN:n=>n+' customer(s)',empty:'No customers',
+chat:'WhatsApp',edit:'Edit',del:'Delete',delQ:'Delete this customer?',update:'Save',cancel:'Cancel',
+sendH:'1. Choose message type',msgLbl:'Message (editable)',varsHint:'{nama} = customer name, {tarikh} / {masa} = session. The message is kept for next time.',
+toH:'2. Send to',startN:n=>'Start sending ('+n+')',none:'No customers for this message',
+tpl:{remind:'Session reminder',tanya:'Enquiry follow-up',follow:'After session',promo:'Promo'},
+tplHint:{remind:'Booked customers with a session today / tomorrow.',tanya:'Enquiries not yet booked (over 1 day).',follow:'Done, session 2–14 days ago.',promo:'Only those who agreed to promos & not STOP.'},
+openWa:'Open WhatsApp & send',runHint:'WhatsApp opens with the message ready. Tap Send, then come back to this app — the next customer appears.',
+runPos:(i,n)=>'Customer '+i+' / '+n,skip:'Skip',stop:'Stop',doneN:n=>'Done. '+n+' message(s) opened.',
+setH:'GitHub connection',setHint:'Uses the same token as the FB Content app. Data is kept in the private repo fb-genqi-data (leads/leads.json).',
+save:'Save',reload:'Reload data',tplH:'Message templates',tplSetHint:'Edit templates directly in the Send tab.',tplReset:'Reset all messages to default',
+loading:'Loading…',needSet:'Enter the token in Settings',err:'Error: ',lastSent:'Last message',ver:'Version '}};
+let LANG=localStorage.getItem('fg_lang')||'ms';
+function t(k,...a){const v=I[LANG][k]!==undefined?I[LANG][k]:I.ms[k];return typeof v==='function'?v(...a):v}
+const $=s=>document.querySelector(s);
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(m,ms=2200){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
+function applyLang(){
+  document.documentElement.lang=LANG;$('#ver').textContent=t('ver')+VERSION;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  renderPv();renderList();renderSend();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+b.dataset.t));
+  if(b.dataset.t==='send')renderSend();
+});
+
+// ---------- GitHub (token sama dengan app Konten FB: fg_set) ----------
+const S=Object.assign({tok:'',own:'sierrasky8m',repo:'fb-genqi-data'},JSON.parse(localStorage.getItem('fg_set')||'{}'));
+$('#sTok').value=S.tok;$('#sOwn').value=S.own;$('#sRepo').value=S.repo;
+$('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));load()};
+$('#bReload').onclick=()=>load();
+async function gh(path,opt={}){
+  if(!S.tok)throw new Error(t('needSet'));
+  const r=await fetch(`https://api.github.com/repos/${S.own}/${S.repo}/contents/${path}`,{...opt,headers:{Authorization:'Bearer '+S.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+  if(r.status===404&&opt.allow404)return null;
+  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(e){}throw new Error(m)}
+  return r.json();
+}
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+
+// ---------- data ----------
+// leads/leads.json = [{id,name,phone(60xxxxxxxxx),area,source,status,session('YYYY-MM-DDTHH:mm'),promo,note,createdAt,updatedAt,sent:[{t,at}]}]
+let L=JSON.parse(localStorage.getItem('crm_cache')||'[]'),SHA=null;
+async function load(){
+  try{const f=await gh(FILE,{allow404:true});L=f?JSON.parse(b64d(f.content)):[];SHA=f?f.sha:null;
+    localStorage.setItem('crm_cache',JSON.stringify(L));renderList();renderSend()}catch(e){toast(t('err')+e.message,4000)}
+}
+let saving=Promise.resolve();
+function save(msg){ // simpan berturutan; jika konflik, muat semula & gabung ikut id
+  saving=saving.then(async()=>{
+    for(let k=0;k<2;k++){
+      try{const r=await gh(FILE,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(JSON.stringify(L,null,1)),...(SHA?{sha:SHA}:{})})});SHA=r.content.sha;localStorage.setItem('crm_cache',JSON.stringify(L));return}
+      catch(e){if(!/^409|^422/.test(e.message)||k)throw e;
+        const f=await gh(FILE,{allow404:true});SHA=f?f.sha:null;const R=f?JSON.parse(b64d(f.content)):[];
+        const m=new Map(R.map(x=>[x.id,x]));L.forEach(x=>{const o=m.get(x.id);if(!o||(x.updatedAt||'')>=(o.updatedAt||''))m.set(x.id,x)});L=[...m.values()]}
+    }
+  }).catch(e=>toast(t('err')+e.message,5000));
+  return saving;
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>new Date().toISOString();
+
+// ---------- nombor & parser tampal ----------
+function normPhone(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('0'))d='6'+d;else if(d.startsWith('1'))d='60'+d;return /^601\d{8,9}$/.test(d)?d:''}
+function fmtPhone(d){return d?('0'+d.slice(2)).replace(/^(\d{3})(\d+)$/,'$1-$2'):''}
+const PH=/(?:\+?6\s?0|0)\s?1[\d\s\-]{7,12}\d/g;
+function parsePaste(raw){
+  const out=new Map();let prev='';
+  const add=(phone,name,note)=>{const p=normPhone(phone);if(!p)return;const o=out.get(p)||{phone:p,name:'',note:''};
+    if(name&&!o.name)o.name=name.trim().slice(0,40);if(note&&!o.note)o.note=note.trim().slice(0,200);out.set(p,o)};
+  raw.split(/\r?\n/).forEach(line=>{
+    const l=line.trim();if(!l)return;
+    // format salin WhatsApp: [11/12/2026, 10:01 PM] Ali: mesej   atau  [22:01, 11/12/2026] +60 12-345 6789: mesej
+    const m=l.match(/^\[[^\]]+\]\s*([^:]{1,40}):\s*(.*)$/)||l.match(/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}[^-]*-\s*([^:]{1,40}):\s*(.*)$/);
+    if(m){const ph=m[1].match(PH);if(ph)add(ph[0],'',m[2]);else{const p2=(m[2].match(PH)||[])[0];if(p2)add(p2,m[1],m[2]);else prev=m[1]}return}
+    const ph=l.match(PH);
+    if(ph){ph.forEach(p=>{let nm=l.replace(PH,'').replace(/[~:|,\-–]+/g,' ').trim();if(!nm&&prev&&!PH.test(prev))nm=prev;PH.lastIndex=0;add(p,nm.length<=40?nm:'','')});}
+    prev=l;PH.lastIndex=0;
+  });
+  return [...out.values()];
+}
+
+// ---------- TAMBAH ----------
+let PV=[];
+const blank=o=>({id:uid(),name:'',phone:'',area:'',source:'WhatsApp',status:'Tanya',session:'',promo:false,note:'',...o});
+function formHtml(p){return `<div class="grid2">
+  <div><label>${t('name')}</label><input data-k="name" value="${esc(p.name)}"></div>
+  <div><label>${t('phone')}</label><input data-k="phone" inputmode="tel" value="${esc(fmtPhone(p.phone)||p.phone)}"></div>
+  <div><label>${t('area')}</label><input data-k="area" list="areas" value="${esc(p.area)}"></div>
+  <div><label>${t('source')}</label><select data-k="source">${SOURCES.map(s=>`<option ${s===p.source?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div><label>${t('status')}</label><select data-k="status">${STATUS.map(s=>`<option value="${s}" ${s===p.status?'selected':''}>${t('st')[s]}</option>`).join('')}</select></div>
+  <div><label>${t('session')}</label><input data-k="session" type="datetime-local" value="${esc(p.session)}"></div></div>
+  <label>${t('note')}</label><textarea data-k="note" rows="2">${esc(p.note)}</textarea>
+  <label class="cb"><input type="checkbox" data-k="promo" ${p.promo?'checked':''}> ${t('promo')}</label>`}
+function bindForm(el,p){el.querySelectorAll('[data-k]').forEach(e=>e.oninput=e.onchange=()=>{const k=e.dataset.k;p[k]=e.type==='checkbox'?e.checked:k==='phone'?(normPhone(e.value)||e.value):e.value})}
+function renderPv(){
+  const box=$('#pvList');box.innerHTML='';
+  PV.forEach((p,i)=>{const ex=L.find(x=>x.phone===p.phone);const d=document.createElement('div');d.className='card '+(ex?'dup':'new');
+    d.innerHTML=`<span class="badge">${ex?t('isDup'):t('isNew')}</span>${formHtml(p)}<button class="btn red full" data-x style="margin-top:10px">${t('remove')}</button>`;
+    bindForm(d,p);d.querySelector('[data-x]').onclick=()=>{PV.splice(i,1);renderPv()};box.appendChild(d)});
+  const b=$('#bSaveNew');b.style.display=PV.length?'':'none';b.textContent=t('saveN',PV.length);
+}
+$('#bClip').onclick=async()=>{try{$('#paste').value=await navigator.clipboard.readText();$('#bParse').click()}catch(e){$('#paste').focus()}};
+$('#bParse').onclick=()=>{const r=parsePaste($('#paste').value);if(!r.length)return toast(t('noPhone'),3500);
+  PV=r.map(o=>{const ex=L.find(x=>x.phone===o.phone);return ex?{...ex,note:ex.note||o.note}:blank(o)});$('#paste').value='';toast(t('foundN',r.length));renderPv()};
+$('#bManual').onclick=()=>{PV.push(blank({}));renderPv()};
+$('#bSaveNew').onclick=async()=>{
+  if(PV.some(p=>!normPhone(p.phone)))return toast(t('needPhone'),3500);
+  PV.forEach(p=>{p.phone=normPhone(p.phone);p.updatedAt=now();const i=L.findIndex(x=>x.phone===p.phone);
+    if(i>=0)L[i]={...L[i],...p,id:L[i].id};else L.push({...p,createdAt:now(),sent:[]})});
+  const n=PV.length;PV=[];renderPv();renderList();await save('Pelanggan: tambah/kemas kini '+n);toast(t('saved'))};
+
+// ---------- SENARAI ----------
+let F='all';
+function renderList(){
+  const ch=$('#fStat');ch.innerHTML=['all',...STATUS].map(s=>`<button data-s="${s}" class="${F===s?'on':''}">${s==='all'?t('all'):t('st')[s]}</button>`).join('');
+  ch.querySelectorAll('button').forEach(b=>b.onclick=()=>{F=b.dataset.s;renderList()});
+  const q=$('#q').value.toLowerCase().trim();
+  const it=L.filter(p=>(F==='all'||p.status===F)&&(!q||[p.name,p.phone,fmtPhone(p.phone),p.area,p.note].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  $('#cnt').textContent=t('cntN',it.length);
+  const box=$('#lList');box.innerHTML=it.length?'':`<div class="empty">${t('empty')}</div>`;
+  it.forEach(p=>{const d=document.createElement('div');d.className='card';
+    const last=(p.sent||[]).slice(-1)[0];
+    d.innerHTML=`<div class="lead"><div><b>${esc(p.name||fmtPhone(p.phone))}</b>
+      <small>${p.name?esc(fmtPhone(p.phone)):''}${p.area?' · '+esc(p.area):''}${p.session?' · 📅 '+esc(p.session.replace('T',' ')):''}</small><br>
+      <span class="badge b-${p.status}">${esc(t('st')[p.status]||p.status)}</span>${p.promo?' <span class="badge">promo</span>':''}
+      ${last?`<small> · ${t('lastSent')}: ${esc(t('tpl')[last.t]||last.t)} ${new Date(last.at).toLocaleDateString()}</small>`:''}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex:none"><a class="btn wa" style="padding:8px 12px" target="_blank" rel="noopener" href="https://wa.me/${p.phone}">${t('chat')}</a>
+      <button class="btn sec" style="padding:8px 12px" data-e>${t('edit')}</button></div></div><div data-f></div>`;
+    d.querySelector('[data-e]').onclick=()=>{const f=d.querySelector('[data-f]');if(f.innerHTML){f.innerHTML='';return}const c={...p};
+      f.innerHTML=formHtml(c)+`<div class="row" style="margin-top:10px"><button class="btn" data-u>${t('update')}</button><button class="btn red" data-d>${t('del')}</button></div>`;bindForm(f,c);
+      f.querySelector('[data-u]').onclick=()=>{if(!normPhone(c.phone))return toast(t('needPhone'));c.phone=normPhone(c.phone);c.updatedAt=now();Object.assign(p,c);renderList();save('Pelanggan: kemas kini '+p.phone).then(()=>toast(t('saved')))};
+      f.querySelector('[data-d]').onclick=()=>{if(!confirm(t('delQ')))return;L=L.filter(x=>x.id!==p.id);renderList();save('Pelanggan: padam')}};
+    box.appendChild(d)});
+}
+$('#q').oninput=renderList;
+
+// ---------- HANTAR ----------
+const TPL0={
+ remind:'Salam {nama}, Faizal dari SIERRA WELLNESS 👋\nIngatan sesi GenQi anda {tarikh} jam {masa}. Saya datang ke rumah ya. Kalau nak tukar masa, balas je mesej ni.',
+ tanya:'Salam {nama}, Faizal dari SIERRA WELLNESS. Hari tu ada tanya pasal GenQi Massage. Nak saya semak slot kosong minggu ni untuk awak?',
+ follow:'Salam {nama}, Faizal sini. Macam mana badan lepas sesi GenQi hari tu? Rasa lebih ringan tak? Kalau nak sambung sesi, roger je 👍',
+ promo:'Salam {nama}, Faizal dari SIERRA WELLNESS.\n[tulis promo di sini]\nWhatsApp je untuk booking.\n\n(Balas STOP kalau tak nak terima mesej promo lagi.)'};
+let TPL=Object.assign({},TPL0,JSON.parse(localStorage.getItem('crm_tpl')||'{}')),CUR='remind',SEL=null,RUN=null; // SEL null = pilih semua
+const dayDiff=s=>{if(!s)return null;const a=new Date(s.slice(0,10)+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((a-b)/864e5)};
+const sentRecently=(p,k,days)=>(p.sent||[]).some(x=>x.t===k&&(Date.now()-new Date(x.at))/864e5<days);
+function targets(k){return L.filter(p=>p.status!=='STOP'&&normPhone(p.phone)&&(
+  k==='remind'?p.status==='Booking'&&[0,1].includes(dayDiff(p.session))&&!sentRecently(p,k,0.5):
+  k==='tanya'?p.status==='Tanya'&&(Date.now()-new Date(p.createdAt||0))/864e5>=1&&!sentRecently(p,k,3):
+  k==='follow'?p.status==='Selesai'&&(d=>d!==null&&d<=-2&&d>=-14)(dayDiff(p.session))&&!sentRecently(p,k,14):
+  k==='promo'?p.promo&&!sentRecently(p,k,3):false))}
+function fill(p){const d=p.session?new Date(p.session):null;
+  return TPL[CUR].replace(/\{nama\}/g,p.name||'').replace(/\{tarikh\}/g,d?d.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'short'}):'').replace(/\{masa\}/g,d?d.toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit'}):'').replace(/Salam \s*,/,'Salam,')}
+function renderSend(){
+  if(RUN)return;
+  $('#tplChips').innerHTML=Object.keys(TPL0).map(k=>`<button data-k="${k}" class="${k===CUR?'on':''}">${t('tpl')[k]}</button>`).join('');
+  $('#tplChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{CUR=b.dataset.k;SEL=null;renderSend()});
+  $('#tplHint').textContent=t('tplHint')[CUR];$('#tplText').value=TPL[CUR];
+  const tg=targets(CUR);SEL=SEL===null?new Set(tg.map(p=>p.id)):new Set([...SEL].filter(id=>tg.some(p=>p.id===id)));
+  $('#tgtList').innerHTML=tg.length?tg.map(p=>`<label class="chk"><input type="checkbox" data-id="${p.id}" ${SEL.has(p.id)?'checked':''}><span><b>${esc(p.name||fmtPhone(p.phone))}</b><br><small class="hint">${esc(fmtPhone(p.phone))}${p.session?' · '+esc(p.session.replace('T',' ')):''}</small></span></label>`).join(''):`<div class="empty">${t('none')}</div>`;
+  $('#tgtList').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.id):SEL.delete(c.dataset.id);upd()});
+  const upd=()=>{const n=tg.filter(p=>SEL.has(p.id)).length;$('#bStart').textContent=t('startN',n);$('#bStart').disabled=!n};upd();
+}
+$('#tplText').oninput=()=>{TPL[CUR]=$('#tplText').value;localStorage.setItem('crm_tpl',JSON.stringify(TPL))};
+$('#bAll').onclick=()=>{const tg=targets(CUR);SEL=SEL&&SEL.size===tg.length?new Set():new Set(tg.map(p=>p.id));renderSend()};
+$('#bTplReset').onclick=()=>{TPL={...TPL0};localStorage.removeItem('crm_tpl');renderSend();toast(t('saved'))};
+$('#bStart').onclick=()=>{RUN={list:targets(CUR).filter(p=>SEL.has(p.id)),i:0,n:0};$('#sendSetup').style.display='none';$('#sendRun').style.display='';showRun()};
+function showRun(){
+  const R=RUN;if(R.i>=R.list.length)return endRun();
+  const p=R.list[R.i],m=fill(p);
+  $('#runPos').textContent=t('runPos',R.i+1,R.list.length);$('#runName').textContent=(p.name||'')+' · '+fmtPhone(p.phone);
+  $('#runMsg').textContent=m;$('#runGo').href=`https://wa.me/${p.phone}?text=${encodeURIComponent(m)}`;
+}
+// tekan → WhatsApp terbuka (tab/app baru), rekod & terus sedia pelanggan seterusnya
+$('#runGo').onclick=()=>{const R=RUN,p=R.list[R.i];(p.sent=p.sent||[]).push({t:CUR,at:now()});p.updatedAt=now();R.n++;R.i++;if(R.n%5===0)save('Pelanggan: hantar mesej');setTimeout(showRun,400)};
+$('#runSkip').onclick=()=>{RUN.i++;showRun()};
+$('#runStop').onclick=()=>endRun();
+function endRun(){const n=RUN.n;RUN=null;$('#sendRun').style.display='none';$('#sendSetup').style.display='';SEL=null;
+  if(n)save('Pelanggan: hantar '+n+' mesej');toast(t('doneN',n),3500);renderSend();renderList()}
+
+// ---------- init ----------
+document.body.insertAdjacentHTML('beforeend','<datalist id="areas">'+['Semenyih','Kajang','Bangi','Beranang','Nilai','Mantin','Putrajaya','Balakong','Cheras','Seri Kembangan','Hulu Langat'].map(a=>`<option value="${a}">`).join('')+'</datalist>');
+applyLang();load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'});
+</script>
+</body>
+</html>
