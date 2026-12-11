@@ -53,6 +53,10 @@ nav button.on{color:var(--g)}
 .chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0}
+.plat{display:flex;gap:8px;padding:10px 14px 0}
+.plat button{flex:1;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:10px 0;font:inherit;font-size:15px;font-weight:700}
+.plat button.on{background:var(--g);color:#fff}
+body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 </style>
 </head>
 <body>
@@ -60,11 +64,12 @@ nav button.on{color:var(--g)}
   <h1><span data-i="title"></span><small data-i="ver"></small></h1>
   <div class="lang"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
 </header>
+<div class="plat"><button data-p="fb">Facebook</button><button data-p="th">Threads</button></div>
 
 <main>
   <!-- TAMPAL -->
   <section class="tab on" id="t-paste">
-    <div class="card">
+    <div class="card fbOnly">
       <h2 data-i="s1H"></h2>
       <p class="hint" data-i="s1Hint"></p>
       <label data-i="weekStart"></label>
@@ -72,12 +77,15 @@ nav button.on{color:var(--g)}
       <button class="btn full" id="bWeek" style="margin-top:10px" data-i="s1Btn"></button>
       <button class="btn sec full" id="bPageFill" style="margin-top:8px" data-i="pfBtn"></button>
       <p class="hint" style="font-size:12px;margin:6px 0 0" data-i="pfHint"></p>
-      <button class="btn sec full" id="bThreads" style="margin-top:8px" data-i="thBtn"></button>
-      <p class="hint" style="font-size:12px;margin:6px 0 0" data-i="thHint"></p>
+    </div>
+    <div class="card thOnly">
+      <h2 data-i="thH"></h2>
+      <p class="hint" data-i="thHint"></p>
+      <button class="btn full" id="bThreads" style="margin-top:6px" data-i="thBtn"></button>
     </div>
     <div class="card">
       <h2 data-i="pasteH2"></h2>
-      <p class="hint" data-i="pasteHint"></p>
+      <p class="hint fbOnly" data-i="pasteHint"></p><p class="hint thOnly" data-i="pasteHintTh"></p>
       <textarea id="paste" data-ip="pastePh"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="btn sec" id="bClip" data-i="fromClip"></button>
@@ -99,10 +107,9 @@ nav button.on{color:var(--g)}
       <button data-f="Belum" data-i="fPending"></button>
       <button data-f="Dah post" data-i="fDone"></button>
       <button data-f="Gagal" data-i="fFail"></button>
-      <button data-f="THREADS" data-i="fThreads"></button>
     </div>
     <button class="btn sec full" id="bReload" data-i="reload" style="margin-bottom:12px"></button>
-    <div id="thSum" class="hint" style="display:none"></div>
+    <div id="thSum" class="hint thOnly"></div>
     <div id="qList"></div>
   </section>
 
@@ -153,7 +160,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 10;
+const VERSION = 11;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -172,7 +179,7 @@ sending:(i,n)=>'Menghantar '+i+'/'+n+'…',sentN:n=>n+' post dihantar ke Claude 
 qEmpty:'Tiada post',loading:'Memuatkan…',del:'Padam',delQ:'Padam post ini?',deleted:'Dipadam',
 postedAt:'Dipost',note:'Nota',st:{'Belum':'Belum','Dah post':'Dah post','Gagal':'Gagal'},confirmClear:'Kosongkan semua pratonton?',
 needText:'Teks iklan kosong',
-pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',thBtn:'Salin prompt Threads (56 post, 7 hari)',thHint:'Post pendek khas Threads, 8 sehari mula esok. Teks sahaja, tiada poster. Tampal & Hantar macam biasa.',fThreads:'Threads',thSum:(b,d,g)=>`Threads — Belum: ${b} · Dah post: ${d} · Gagal: ${g}`,s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi + logo (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
+pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',pasteHintTh:'Tampal jadual Threads dari ChatGPT, tekan Semak, kemudian Hantar ke Claude. Tiada poster.',thH:'Langkah 1: Minta post Threads dari ChatGPT',thBtn:'Salin prompt Threads (56 post, 7 hari)',thHint:'Tekan butang (prompt disalin) → ChatGPT chat BARU → tampal. ChatGPT bagi Hari 1–4 dulu; tampal di bawah → Semak → Hantar. Taip "teruskan" untuk Hari 5–7. Teks sahaja, tiada poster.',titleTh:'Konten Threads GenQi',slotHintTh:'Claude post 1 post Threads setiap slot, 8 sehari. Report sekali sehari lepas 10 malam.',thSum:(b,d,g)=>`Threads — Belum: ${b} · Dah post: ${d} · Gagal: ${g}`,s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi + logo (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
 weekStart:'Minggu bermula (Isnin)',s1Btn:'Salin prompt konten untuk ChatGPT',
 pasteH2:'Langkah 2: Tampal jadual dari ChatGPT',
 posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat ChatGPT YANG SAMA (gambar mesin & logo sudah ada di situ). Simpan poster ke Photos, kemudian tekan Pilih poster.',
@@ -195,7 +202,7 @@ sending:(i,n)=>'Sending '+i+'/'+n+'…',sentN:n=>n+' post(s) sent to Claude ✓'
 qEmpty:'No posts',loading:'Loading…',del:'Delete',delQ:'Delete this post?',deleted:'Deleted',
 postedAt:'Posted',note:'Note',st:{'Belum':'Pending','Dah post':'Posted','Gagal':'Failed'},confirmClear:'Clear all previews?',
 needText:'Ad text is empty',
-pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',thBtn:'Copy Threads prompt (56 posts, 7 days)',thHint:'Short Threads-only posts, 8 a day from tomorrow. Text only, no poster. Paste & Send as usual.',fThreads:'Threads',thSum:(b,d,g)=>`Threads — Pending: ${b} · Posted: ${d} · Failed: ${g}`,s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo + logo (once) → send. When ChatGPT replies, copy the table and paste it below.',
+pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',pasteHintTh:'Paste the Threads table from ChatGPT, tap Check, then Send to Claude. No poster.',thH:'Step 1: Ask ChatGPT for Threads posts',thBtn:'Copy Threads prompt (56 posts, 7 days)',thHint:'Tap the button (prompt copied) → ChatGPT NEW chat → paste. ChatGPT gives Days 1–4 first; paste below → Check → Send. Type "teruskan" for Days 5–7. Text only, no poster.',titleTh:'GenQi Threads Content',slotHintTh:'Claude posts 1 Threads post per slot, 8 a day. One report daily after 10 pm.',thSum:(b,d,g)=>`Threads — Pending: ${b} · Posted: ${d} · Failed: ${g}`,s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo + logo (once) → send. When ChatGPT replies, copy the table and paste it below.',
 weekStart:'Week starting (Monday)',s1Btn:'Copy content prompt for ChatGPT',
 pasteH2:'Step 2: Paste the table from ChatGPT',
 posterBtn:'Copy poster prompt',posterHint:'Prompt copied. Paste into the SAME ChatGPT chat (machine photo & logo are already there). Save the poster to Photos, then tap Choose poster.',
@@ -204,6 +211,7 @@ bizH:'Business info',bizHint:'Used in the ChatGPT prompts.',machine:'Real GenQi 
 logoLbl:'Official SIERRA WELLNESS logo (attach with the machine photo in ChatGPT)',lAdd:'Choose logo',lChg:'Change logo',mAdd:'Choose machine photo',mChg:'Change machine photo',bizSaved:'Business info saved',noMachine:'Add the machine photo in Settings first (so posters use the real machine)'}
 };
 let LANG = localStorage.getItem('fg_lang') || 'ms';
+let PLAT = localStorage.getItem('fg_plat') || 'fb'; // fb | th — paparan ikut platform, jangan campur
 function t(k,...a){const v=(I[LANG][k]!==undefined?I[LANG][k]:I.ms[k]);return typeof v==='function'?v(...a):v}
 function applyLang(){
   document.documentElement.lang=LANG;
@@ -211,9 +219,13 @@ function applyLang(){
   document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=t(e.dataset.ih));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  document.body.classList.toggle('th',PLAT==='th');
+  document.querySelectorAll('.plat button').forEach(b=>b.classList.toggle('on',b.dataset.p===PLAT));
+  if(PLAT==='th')document.querySelector('[data-i="title"]').textContent=t('titleTh');
   renderSlots();renderPv();renderQ();renderBiz();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
+document.querySelectorAll('.plat button').forEach(b=>b.onclick=()=>{PLAT=b.dataset.p;localStorage.setItem('fg_plat',PLAT);PV=loadPv();applyLang()});
 
 // ---------- util ----------
 const $=s=>document.querySelector(s);
@@ -241,7 +253,8 @@ const SLOTS=[
  {d:{ms:'Jumaat',en:'Friday'},tm:'10:00',g:'E',a:{ms:'Group iklan free / bisnes',en:'Free-ads / business groups'},k:{ms:'Slot kosong + booking',en:'Open slots + booking'}},
  {d:{ms:'Sabtu',en:'Saturday'},tm:'10:00',g:'F',a:{ms:'Putrajaya / Dengkil / Nilai',en:'Putrajaya / Dengkil / Nilai'},k:{ms:'Rehat hujung minggu',en:'Weekend relaxation'}},
  {d:{ms:'Ahad',en:'Sunday'},tm:'20:30',g:'G',a:{ms:'Hulu Langat / Broga / Lenggeng',en:'Hulu Langat / Broga / Lenggeng'},k:{ms:'Booking awal minggu depan',en:'Early booking for next week'}}];
-function renderSlots(){$('#slotInfo').textContent=SLOTS.map(s=>`${s.d[LANG]} ${s.tm} — ${s.g}: ${s.a[LANG]} — ${s.k[LANG]}`).join('\n')}
+const TH_SLOTS=['8:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
+function renderSlots(){if(PLAT==='th'){$('#slotInfo').textContent=t('slotHintTh')+'\n'+TH_SLOTS.join(' · ');return}$('#slotInfo').textContent=SLOTS.map(s=>`${s.d[LANG]} ${s.tm} — ${s.g}: ${s.a[LANG]} — ${s.k[LANG]}`).join('\n')}
 
 // ---------- GitHub API ----------
 async function gh(path,opt={}){
@@ -299,20 +312,22 @@ function norm(o){
 }
 
 // ---------- preview ----------
-let PV=JSON.parse(localStorage.getItem('fg_pv')||'[]').map(p=>({...p,poster:null}));
-function savePv(){localStorage.setItem('fg_pv',JSON.stringify(PV.map(p=>({...p,poster:null}))))}
+const pvKey=()=>PLAT==='th'?'fg_pv_th':'fg_pv';
+function loadPv(){return JSON.parse(localStorage.getItem(pvKey())||'[]').map(p=>({...p,poster:null}))}
+let PV=loadPv();
+function savePv(){localStorage.setItem(pvKey(),JSON.stringify(PV.map(p=>({...p,poster:null}))))}
 $('#bClip').onclick=async()=>{try{$('#paste').value=await navigator.clipboard.readText();$('#bParse').click()}catch(e){$('#paste').focus()}};
 $('#bParse').onclick=()=>{
   const v=$('#paste').value;if(!v.trim())return toast(t('empty'));
   let r=parsePaste(v);
   if(r===null){r=[norm({text:v})];toast(t('noRows'),3500)}else toast(t('parsedN',r.length));
-  fixDates(r);PV=r;savePv();$('#paste').value='';renderPv(); // ganti (bukan tambah) supaya tampal berulang tak jadi berganda
+  if(PLAT==='th')r.forEach(p=>p.group='THREADS');else fixDates(r);PV=r;savePv();$('#paste').value='';renderPv(); // ganti (bukan tambah) supaya tampal berulang tak jadi berganda
 };
 // Tarikh & hari diisi ikut urutan dari tarikh Isnin (Langkah 1) — ChatGPT kadang salah tarikh
 function fixDates(rows){const w=$('#wkDate').value;if(!w||rows.length>7)return;const H=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
   rows.forEach((p,i)=>{if(/page|threads/i.test(p.group))return;let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
     const d=new Date(w+'T00:00:00');d.setDate(d.getDate()+k);p.date=dmy(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));p.day=H[k]})}
-$('#bManual').onclick=()=>{PV.push(norm({}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
+$('#bManual').onclick=()=>{PV.push(norm(PLAT==='th'?{group:'THREADS'}:{}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
 $('#bClear').onclick=()=>{if(confirm(t('confirmClear'))){PV=[];savePv();renderPv()}};
 function renderPv(){
   const L=$('#pvList');L.innerHTML='';
@@ -327,10 +342,10 @@ function renderPv(){
       <label>${t('hashtag')}</label><input data-k="hashtag" value="${esc(p.hashtag)}">
       ${p.posterIdea?`<label>${t('posterIdea')}</label><div class="hint" style="font-size:13px">${esc(p.posterIdea)}${p.posterFile?' ('+esc(p.posterFile)+')':''}</div>`:''}
       ${p.poster?`<img class="thumb" src="${p.poster}">`:''}
-      <button class="btn full" data-gpt style="margin-top:10px">🎨 ${t('posterBtn')}</button>
-      <div class="hint" style="font-size:12px;margin-top:4px">${t('posterHint')}</div>
-      <div class="row" style="margin-top:8px">
-        <label class="btn sec filebtn" style="margin:0;color:var(--g);font-size:14px">${p.poster?t('chgPoster'):t('addPoster')}<input type="file" accept="image/*"></label>
+      <div class="fbOnly"><button class="btn full" data-gpt style="margin-top:10px">🎨 ${t('posterBtn')}</button>
+      <div class="hint" style="font-size:12px;margin-top:4px">${t('posterHint')}</div></div>
+      <div class="row" style="margin-top:8px"><div class="fbOnly" style="flex:1;display:flex">
+        <label class="btn sec filebtn" style="margin:0;flex:1;color:var(--g);font-size:14px">${p.poster?t('chgPoster'):t('addPoster')}<input type="file" accept="image/*"></label></div>
         <button class="btn red" data-x>${t('remove')}</button></div>`;
     d.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{p[e.dataset.k]=e.value;savePv()});
     d.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;p.poster=await toJpeg(f);renderPv()};
@@ -380,8 +395,9 @@ async function loadQ(){
 function renderQ(){
   const L=$('#qList');if(!L||!Q.loaded)return;
   const isT=p=>/threads/i.test(p.group||'');
-  const it=Q.items.filter(p=>Q.f==='all'||(Q.f==='THREADS'?isT(p):p.status===Q.f));
-  const S=$('#thSum');if(Q.f==='THREADS'){const T=Q.items.filter(isT),c=k=>T.filter(p=>p.status===k).length;S.textContent=t('thSum',c('Belum'),c('Dah post'),c('Gagal'));S.style.display=''}else S.style.display='none';
+  const P=Q.items.filter(p=>isT(p)===(PLAT==='th'));
+  const it=P.filter(p=>Q.f==='all'||p.status===Q.f);
+  if(PLAT==='th'){const c=k=>P.filter(p=>p.status===k).length;$('#thSum').textContent=t('thSum',c('Belum'),c('Dah post'),c('Gagal'))}
   if(!it.length){L.innerHTML=`<div class="empty">${t('qEmpty')}</div>`;return}
   L.innerHTML='';
   it.forEach(p=>{
@@ -570,7 +586,7 @@ $('#bPageFill').onclick=()=>toChatGPT(pageFillPrompt(),false);
 $('#bWeek').onclick=()=>toChatGPT(weeklyPrompt($('#wkDate').value||new Date().toISOString().slice(0,10)),false);
 
 // ---------- init ----------
-if(PV.length&&PV.length<=7){fixDates(PV);savePv()}
+if(PLAT==='fb'&&PV.length&&PV.length<=7){fixDates(PV);savePv()}
 $('#wkDate').onchange=()=>{if(PV.length){fixDates(PV);savePv();renderPv()}};
 applyLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

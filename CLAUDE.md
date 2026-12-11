@@ -9,6 +9,8 @@ Faizal salin jadual konten iklan dari ChatGPT, tampal dalam app ini di telefon, 
 - Token disimpan dalam `localStorage` telefon sahaja (`fg_set`), BUKAN dalam repo.
 
 ### localStorage
+- `fg_plat` – `fb` / `th` (platform dipapar)
+- `fg_pv_th` – pratonton Threads belum dihantar
 - `fg_set` – `{tok, own, repo}` (default own `sierrasky8m`, repo `fb-genqi-data`)
 - `fg_lang` – `ms` / `en`
 - `fg_pv` – pratonton belum dihantar (tanpa poster)
@@ -52,7 +54,7 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Slot 8 sehari: 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00, 22:00. Scheduled task cron :59 (7:59–21:59 MYT), satu post setiap run, Claude in Chrome di Mac (threads.com).
 - Tiada post Belum untuk slot → Claude tulis sendiri post Threads pendek diringkas dari post FB terkini (bukan salin), simpan sebagai fail THREADS.
 - Report Threads sekali sehari (run 21:59) sahaja.
-- Senarai: chip `Threads` tapis group THREADS + ringkasan status (`thSum`).
+- UI: suis platform `Facebook | Threads` di bawah header (`PLAT`, localStorage `fg_plat`). Kelas `.fbOnly` / `.thOnly`; JANGAN campur kandungan FB & Threads dalam satu paparan. Pratonton Threads disimpan dalam `fg_pv_th` (FB kekal `fg_pv`). Senarai tapis ikut platform; mod Threads tunjuk ringkasan `thSum`; Tetapan → Jadual slot tunjuk `TH_SLOTS`.
 
 ## Slot mingguan (7 hari, tiada cuti)
 | Hari | Masa | Kumpulan | Jenis konten |
@@ -96,6 +98,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 11. Suis platform Facebook/Threads (macam suis bahasa) — paparan FB kembali seperti v9, Threads dalam paparan sendiri (prompt, pratonton tanpa poster, senarai, jadual). Fail: index.html, sw.js (fg-v11), CLAUDE.md.
 - 2026-12-11: Versi 10. Threads: butang `threadsPrompt`, chip Threads + `thSum` dalam Senarai, `fixDates` abaikan THREADS. Fail: index.html, sw.js (fg-v10), CLAUDE.md. Scheduled task Threads 8x sehari dicipta.
 - 2026-12-11: Versi 9. `posterPrompt`: wajib poster BARU (ChatGPT guna semula poster sebelum dalam chat sama), tajuk ikut Jenis konten, isi ikut post. Fail: index.html, sw.js (fg-v9), CLAUDE.md.
 - 2026-12-11: Versi 8. Logo rasmi dalam Tetapan (`BIZ.logo`); semua prompt (mingguan, isi page, poster) wajib guna logo rasmi yang dilampir (ChatGPT sebelum ini reka logo "S" sendiri). Fail: index.html, sw.js (fg-v8), CLAUDE.md.
