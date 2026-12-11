@@ -35,8 +35,9 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Tiada jadual → seluruh teks jadi satu post.
 
 ## Aliran Faizal (dalam app)
-1. Langkah 1: pilih tarikh Isnin → `Hantar prompt konten ke ChatGPT` (`weeklyPrompt()`; Web Share + salin ke clipboard).
-2. Langkah 2: tampal jadual → Semak → setiap kad: `Buat poster di ChatGPT` (`posterPrompt(p)` + gambar mesin dilampir melalui Web Share) → simpan poster → Pilih poster → Hantar ke Claude.
+1. Langkah 1: pilih tarikh Isnin → `Salin prompt konten` (`weeklyPrompt()`, salin ke clipboard sahaja) → ChatGPT chat BARU → tampal + lampir gambar mesin sekali.
+2. Langkah 2: tampal jadual → Semak (`fixDates` isi tarikh/hari ikut urutan dari Isnin) → setiap kad: `Salin prompt poster` (`posterPrompt(p)`, rujuk gambar mesin dalam chat sama) → simpan poster → Pilih poster → Hantar ke Claude.
+- JANGAN guna `navigator.share` dalam app ini: PWA iOS hang bila kembali dari ChatGPT (v4).
 - Teks prompt sentiasa BM (untuk ChatGPT); UI ikut bahasa.
 
 ## Aliran kerja Claude (bila post)
@@ -87,6 +88,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 5. Buang Web Share (app hang di iPhone) → salin ke clipboard sahaja; gambar mesin dilampir sekali dengan prompt mingguan, prompt poster rujuk chat sama; `fixDates()` betulkan tarikh/hari ikut tarikh Isnin (juga bila tarikh ditukar & semasa buka app). Fail: index.html, sw.js (fg-v5), CLAUDE.md.
 - 2026-12-11: Versi 4. Semak kini GANTI pratonton lama (bukan tambah) — elak post berganda bila tampal 2 kali. Fail: index.html (bParse), sw.js (fg-v4), CLAUDE.md.
 - 2026-12-11: Versi 3. Jadual 7 hari (tambah Sabtu F, Ahad G; D tanpa Putrajaya/Nilai). Ubah SLOTS & weeklyPrompt. Fail: index.html, sw.js (fg-v3), CLAUDE.md.
 - 2026-12-11: Versi 2. Prompt ChatGPT dalam app: kad Langkah 1 (prompt konten mingguan), butang Buat poster setiap kad (prompt poster + gambar mesin), Tetapan Maklumat bisnes (WhatsApp, website, gambar mesin). Fungsi: weeklyPrompt, posterPrompt, toChatGPT, copySync, renderBiz. Fail: index.html, sw.js (fg-v2), CLAUDE.md.
