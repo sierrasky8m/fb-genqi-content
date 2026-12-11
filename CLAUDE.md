@@ -47,6 +47,13 @@ createdAt, postedAt, postedGroups: [nama group], note
 3. Post ke group ikut kumpulan slot (A–G), ubah sikit ayat setiap group, jarak 5–10 minit, ≤10 group sesi.
 4. Kemas kini fail post: `status`, `postedAt`, `postedGroups`, `note` (contoh: group pending approval).
 
+## Threads (akaun Threads Faizal)
+- Post `group: "THREADS"` = Threads sahaja. Teks pendek (≤300 aksara), tiada poster. Dijana dari butang `Salin prompt Threads` (`threadsPrompt`, 56 post/7 hari, 2 bahagian).
+- Slot 8 sehari: 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00, 22:00. Scheduled task cron :59 (7:59–21:59 MYT), satu post setiap run, Claude in Chrome di Mac (threads.com).
+- Tiada post Belum untuk slot → Claude tulis sendiri post Threads pendek diringkas dari post FB terkini (bukan salin), simpan sebagai fail THREADS.
+- Report Threads sekali sehari (run 21:59) sahaja.
+- Senarai: chip `Threads` tapis group THREADS + ringkasan status (`thSum`).
+
 ## Slot mingguan (7 hari, tiada cuti)
 | Hari | Masa | Kumpulan | Jenis konten |
 |---|---|---|---|
@@ -89,6 +96,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 10. Threads: butang `threadsPrompt`, chip Threads + `thSum` dalam Senarai, `fixDates` abaikan THREADS. Fail: index.html, sw.js (fg-v10), CLAUDE.md. Scheduled task Threads 8x sehari dicipta.
 - 2026-12-11: Versi 9. `posterPrompt`: wajib poster BARU (ChatGPT guna semula poster sebelum dalam chat sama), tajuk ikut Jenis konten, isi ikut post. Fail: index.html, sw.js (fg-v9), CLAUDE.md.
 - 2026-12-11: Versi 8. Logo rasmi dalam Tetapan (`BIZ.logo`); semua prompt (mingguan, isi page, poster) wajib guna logo rasmi yang dilampir (ChatGPT sebelum ini reka logo "S" sendiri). Fail: index.html, sw.js (fg-v8), CLAUDE.md.
 - 2026-12-11: Versi 7. Butang `Salin prompt 9 post isi page` (`pageFillPrompt`, Kumpulan=PAGE, 3 sehari mula esok); `fixDates` abaikan baris PAGE. Aliran harian: post di page dulu, baru group. Fail: index.html, sw.js (fg-v7), CLAUDE.md.

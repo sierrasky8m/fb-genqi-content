@@ -72,6 +72,8 @@ nav button.on{color:var(--g)}
       <button class="btn full" id="bWeek" style="margin-top:10px" data-i="s1Btn"></button>
       <button class="btn sec full" id="bPageFill" style="margin-top:8px" data-i="pfBtn"></button>
       <p class="hint" style="font-size:12px;margin:6px 0 0" data-i="pfHint"></p>
+      <button class="btn sec full" id="bThreads" style="margin-top:8px" data-i="thBtn"></button>
+      <p class="hint" style="font-size:12px;margin:6px 0 0" data-i="thHint"></p>
     </div>
     <div class="card">
       <h2 data-i="pasteH2"></h2>
@@ -97,8 +99,10 @@ nav button.on{color:var(--g)}
       <button data-f="Belum" data-i="fPending"></button>
       <button data-f="Dah post" data-i="fDone"></button>
       <button data-f="Gagal" data-i="fFail"></button>
+      <button data-f="THREADS" data-i="fThreads"></button>
     </div>
     <button class="btn sec full" id="bReload" data-i="reload" style="margin-bottom:12px"></button>
+    <div id="thSum" class="hint" style="display:none"></div>
     <div id="qList"></div>
   </section>
 
@@ -149,7 +153,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 9;
+const VERSION = 10;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -168,7 +172,7 @@ sending:(i,n)=>'Menghantar '+i+'/'+n+'…',sentN:n=>n+' post dihantar ke Claude 
 qEmpty:'Tiada post',loading:'Memuatkan…',del:'Padam',delQ:'Padam post ini?',deleted:'Dipadam',
 postedAt:'Dipost',note:'Nota',st:{'Belum':'Belum','Dah post':'Dah post','Gagal':'Gagal'},confirmClear:'Kosongkan semua pratonton?',
 needText:'Teks iklan kosong',
-pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi + logo (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
+pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',thBtn:'Salin prompt Threads (56 post, 7 hari)',thHint:'Post pendek khas Threads, 8 sehari mula esok. Teks sahaja, tiada poster. Tampal & Hantar macam biasa.',fThreads:'Threads',thSum:(b,d,g)=>`Threads — Belum: ${b} · Dah post: ${d} · Gagal: ${g}`,s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi + logo (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
 weekStart:'Minggu bermula (Isnin)',s1Btn:'Salin prompt konten untuk ChatGPT',
 pasteH2:'Langkah 2: Tampal jadual dari ChatGPT',
 posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat ChatGPT YANG SAMA (gambar mesin & logo sudah ada di situ). Simpan poster ke Photos, kemudian tekan Pilih poster.',
@@ -191,7 +195,7 @@ sending:(i,n)=>'Sending '+i+'/'+n+'…',sentN:n=>n+' post(s) sent to Claude ✓'
 qEmpty:'No posts',loading:'Loading…',del:'Delete',delQ:'Delete this post?',deleted:'Deleted',
 postedAt:'Posted',note:'Note',st:{'Belum':'Pending','Dah post':'Posted','Gagal':'Failed'},confirmClear:'Clear all previews?',
 needText:'Ad text is empty',
-pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo + logo (once) → send. When ChatGPT replies, copy the table and paste it below.',
+pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',thBtn:'Copy Threads prompt (56 posts, 7 days)',thHint:'Short Threads-only posts, 8 a day from tomorrow. Text only, no poster. Paste & Send as usual.',fThreads:'Threads',thSum:(b,d,g)=>`Threads — Pending: ${b} · Posted: ${d} · Failed: ${g}`,s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo + logo (once) → send. When ChatGPT replies, copy the table and paste it below.',
 weekStart:'Week starting (Monday)',s1Btn:'Copy content prompt for ChatGPT',
 pasteH2:'Step 2: Paste the table from ChatGPT',
 posterBtn:'Copy poster prompt',posterHint:'Prompt copied. Paste into the SAME ChatGPT chat (machine photo & logo are already there). Save the poster to Photos, then tap Choose poster.',
@@ -306,7 +310,7 @@ $('#bParse').onclick=()=>{
 };
 // Tarikh & hari diisi ikut urutan dari tarikh Isnin (Langkah 1) — ChatGPT kadang salah tarikh
 function fixDates(rows){const w=$('#wkDate').value;if(!w||rows.length>7)return;const H=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
-  rows.forEach((p,i)=>{if(/page/i.test(p.group))return;let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
+  rows.forEach((p,i)=>{if(/page|threads/i.test(p.group))return;let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
     const d=new Date(w+'T00:00:00');d.setDate(d.getDate()+k);p.date=dmy(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));p.day=H[k]})}
 $('#bManual').onclick=()=>{PV.push(norm({}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
 $('#bClear').onclick=()=>{if(confirm(t('confirmClear'))){PV=[];savePv();renderPv()}};
@@ -375,7 +379,9 @@ async function loadQ(){
 }
 function renderQ(){
   const L=$('#qList');if(!L||!Q.loaded)return;
-  const it=Q.items.filter(p=>Q.f==='all'||p.status===Q.f);
+  const isT=p=>/threads/i.test(p.group||'');
+  const it=Q.items.filter(p=>Q.f==='all'||(Q.f==='THREADS'?isT(p):p.status===Q.f));
+  const S=$('#thSum');if(Q.f==='THREADS'){const T=Q.items.filter(isT),c=k=>T.filter(p=>p.status===k).length;S.textContent=t('thSum',c('Belum'),c('Dah post'),c('Gagal'));S.style.display=''}else S.style.display='none';
   if(!it.length){L.innerHTML=`<div class="empty">${t('qEmpty')}</div>`;return}
   L.innerHTML='';
   it.forEach(p=>{
@@ -532,6 +538,34 @@ SATU jadual dalam SATU code block, lajur tepat:
 - Slot Masa: 9:00 pg, 1:00 ptg, 8:30 mlm
 - Dalam Teks Iklan guna <br> untuk baris baru
 - Jangan tulis apa-apa lain di luar code block. JANGAN buat poster sekarang.`}
+function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau copywriter Threads untuk bisnes aku. Buat 56 post Threads (7 hari × 8 post sehari).
+
+BISNES
+- SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI, home-to-home
+- Kawasan: Semenyih, Kajang, Bangi & sekitar
+- Terapis: Faizal
+- WhatsApp: ${BIZ.wa} | Website: ${BIZ.web}
+- JANGAN sebut harga. Jangan dakwa "sembuh/rawat penyakit" — guna "bantu legakan", "rasa segar".
+
+GAYA THREADS (BUKAN gaya Facebook)
+- Pendek: 1–4 ayat, maksimum 300 aksara
+- BM santai, macam lelaki tempatan berbual, bukan bunyi iklan/AI
+- 0–2 emoji, tiada senarai ✅ panjang
+- Campur jenis: tips badan lenguh, soalan untuk orang balas, cerita ringkas kerja terapis, mitos vs fakta, behind the scenes setup mesin GenQi, slot kosong / booking
+- Hanya 1 daripada 3 post letak WhatsApp atau website; yang lain tiada CTA
+- Setiap post lain-lain, jangan ulang ayat pembuka
+
+FORMAT JAWAPAN (WAJIB)
+Jadual dalam code block, lajur tepat:
+| Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Hashtag |
+- Kumpulan: tulis THREADS untuk semua baris
+- Tarikh: mula ${st}, 8 post sehari (DD/MM/YYYY)
+- Slot Masa: 8:00 pg, 10:00 pg, 12:00 tgh, 2:00 ptg, 4:00 ptg, 6:00 ptg, 8:00 mlm, 10:00 mlm
+- Hashtag: SATU topik sahaja (cth #GenQiMassage)
+- Dalam Teks Iklan guna <br> untuk baris baru
+- Hantar dalam 2 bahagian: Hari 1–4 dahulu (32 baris), tunggu aku taip "teruskan", baru Hari 5–7
+- Jangan tulis apa-apa lain di luar code block. Tiada poster.`}
+$('#bThreads').onclick=()=>toChatGPT(threadsPrompt(),false);
 $('#bPageFill').onclick=()=>toChatGPT(pageFillPrompt(),false);
 $('#bWeek').onclick=()=>toChatGPT(weeklyPrompt($('#wkDate').value||new Date().toISOString().slice(0,10)),false);
 
