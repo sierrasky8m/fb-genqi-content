@@ -114,6 +114,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 21. Media: video tak boleh main di iPhone — blob dari GitHub tiada MIME; `blobUrl` kini set jenis ikut sambungan fail (mov→video/quicktime, mp4→video/mp4). Fail: index.html, sw.js (fg-v21), CLAUDE.md.
 - 2026-12-11: Versi 20. Media: buang butang Simpan; tekan gambar untuk paparan penuh. Fail: index.html, sw.js (fg-v20), CLAUDE.md.
 - 2026-12-11: Versi 19. Baiki tab Media: id input `mFile` bertembung dengan input gambar mesin di Tetapan → upload Media tersimpan sebagai gambar mesin (BIZ.img). Input Media kini `#mediaFile`. Fail: index.html, sw.js (fg-v19), CLAUDE.md.
 - 2026-12-11: Versi 18. Tab Media (upload gambar/video ≤25MB ke media/, grid, main video, simpan, padam). Fungsi: loadM, renderM, blobUrl, readB64. Fail: index.html, sw.js (fg-v18), CLAUDE.md.

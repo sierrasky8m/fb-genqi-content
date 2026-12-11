@@ -183,7 +183,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 20;
+const VERSION = 21;
 // ---------- i18n ----------
 const I = {
 ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Disimpan dalam GitHub (repo private), bukan dalam phone. Gambar dikecilkan auto. Video maksimum 25MB (klip pendek).',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar / video',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -449,7 +449,10 @@ const isVid=n=>/\.(mp4|mov|m4v|webm|3gp)$/i.test(n);
 async function loadM(){const L=$('#mList');L.innerHTML=`<div class="empty" style="grid-column:1/-1">${t('loading')}</div>`;
   try{M.items=((await gh('media',{allow404:true}))||[]).filter(f=>f.type==='file').sort((a,b)=>b.name.localeCompare(a.name));M.loaded=true;renderM()}
   catch(e){L.innerHTML=`<div class="empty" style="grid-column:1/-1">${esc(e.message)}</div>`}}
-async function blobUrl(path){if(!M.url[path])M.url[path]=URL.createObjectURL(await gh(path,{raw:true,blob:true}));return M.url[path]}
+// iPhone tak boleh main video dari blob tanpa jenis MIME yang betul (GitHub pulangkan octet-stream)
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp'};
+async function blobUrl(path){if(!M.url[path]){const b=await gh(path,{raw:true,blob:true}),ext=path.split('.').pop().toLowerCase();
+  M.url[path]=URL.createObjectURL(new Blob([b],{type:MIME[ext]||b.type}))}return M.url[path]}
 const mObs='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mObs.unobserve(e.target);blobUrl(e.target.dataset.p).then(u=>e.target.src=u).catch(()=>{})}}),{rootMargin:'200px'}):null;
 function renderM(){
   const L=$('#mList');if(!M.loaded)return;
