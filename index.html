@@ -160,7 +160,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 11;
+const VERSION = 12;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -554,33 +554,39 @@ SATU jadual dalam SATU code block, lajur tepat:
 - Slot Masa: 9:00 pg, 1:00 ptg, 8:30 mlm
 - Dalam Teks Iklan guna <br> untuk baris baru
 - Jangan tulis apa-apa lain di luar code block. JANGAN buat poster sekarang.`}
-function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau copywriter Threads untuk bisnes aku. Buat 56 post Threads (7 hari × 8 post sehari).
+function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau tulis post Threads untuk akaun aku. Buat 56 post (7 hari × 8 sehari).
 
-BISNES
-- SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI, home-to-home
-- Kawasan: Semenyih, Kajang, Bangi & sekitar
-- Terapis: Faizal
+BISNES (untuk kau faham, jangan masukkan semua dalam post)
+- SIERRA WELLNESS — GenQi Massage khusus LELAKI, terapis datang ke rumah (home-to-home)
+- Kawasan: Semenyih, Kajang, Bangi & sekitar. Terapis: Faizal
 - WhatsApp: ${BIZ.wa} | Website: ${BIZ.web}
-- JANGAN sebut harga. Jangan dakwa "sembuh/rawat penyakit" — guna "bantu legakan", "rasa segar".
+- JANGAN sebut harga. JANGAN kata "sembuh/rawat penyakit".
 
-GAYA THREADS (BUKAN gaya Facebook)
-- Pendek: 1–4 ayat, maksimum 300 aksara
-- BM santai, macam lelaki tempatan berbual, bukan bunyi iklan/AI
-- 0–2 emoji, tiada senarai ✅ panjang
-- Campur jenis: tips badan lenguh, soalan untuk orang balas, cerita ringkas kerja terapis, mitos vs fakta, behind the scenes setup mesin GenQi, slot kosong / booking
-- Hanya 1 daripada 3 post letak WhatsApp atau website; yang lain tiada CTA
+PERATURAN POST (WAJIB)
+- SANGAT PENDEK: 1–2 ayat sahaja, maksimum 150 aksara
+- Mesti ada HOOK yang buat orang nak balas: soalan, pilih A atau B, "korang pernah tak…", "betul tak?", pendapat
+- Tulis macam lelaki Melayu biasa berborak kat Threads: santai, bahasa pasar sikit (tak, kot, je, korang, haha), boleh ada typo kecil, BUKAN bunyi iklan, BUKAN bunyi AI
+- Jangan guna perkataan: "jom rebut", "tawaran istimewa", "anda", "tingkatkan", "pengalaman terbaik"
+- Maksimum 1 emoji, kebanyakan post tiada emoji
+- Topik bercampur: badan lenguh lepas kerja, sakit belakang duduk lama, tidur tak lena, kaki penat, cerita kecil kerja terapis, soalan santai pasal urut
+- Hanya 1 daripada 4 post sebut servis/WhatsApp; selebihnya borak & soalan sahaja
 - Setiap post lain-lain, jangan ulang ayat pembuka
 
-FORMAT JAWAPAN (WAJIB)
+CONTOH GAYA (jangan salin)
+- Korang pernah tak bangun pagi rasa belakang macam kena hempap? Ke aku sorang je
+- Lepas kerja korang terus tidur ke main phone dulu sampai tengah malam?
+- Urut kaki ke urut belakang, mana satu korang pilih kalau boleh satu je?
+
+FORMAT JAWAPAN
 Jadual dalam code block, lajur tepat:
 | Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Hashtag |
-- Kumpulan: tulis THREADS untuk semua baris
+- Kumpulan: THREADS untuk semua baris
 - Tarikh: mula ${st}, 8 post sehari (DD/MM/YYYY)
 - Slot Masa: 8:00 pg, 10:00 pg, 12:00 tgh, 2:00 ptg, 4:00 ptg, 6:00 ptg, 8:00 mlm, 10:00 mlm
-- Hashtag: SATU topik sahaja (cth #GenQiMassage)
-- Dalam Teks Iklan guna <br> untuk baris baru
-- Hantar dalam 2 bahagian: Hari 1–4 dahulu (32 baris), tunggu aku taip "teruskan", baru Hari 5–7
-- Jangan tulis apa-apa lain di luar code block. Tiada poster.`}
+- Jenis Konten: Soalan / Borak / Servis
+- Hashtag: kosongkan, atau SATU topik sahaja
+- Hantar Hari 1–4 dulu (32 baris), tunggu aku taip "teruskan", baru Hari 5–7
+- Jangan tulis apa-apa di luar code block.`}
 $('#bThreads').onclick=()=>toChatGPT(threadsPrompt(),false);
 $('#bPageFill').onclick=()=>toChatGPT(pageFillPrompt(),false);
 $('#bWeek').onclick=()=>toChatGPT(weeklyPrompt($('#wkDate').value||new Date().toISOString().slice(0,10)),false);
