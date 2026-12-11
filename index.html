@@ -125,7 +125,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
       <p class="hint" data-i="mHint"></p>
       <label data-i="mNote"></label>
       <input id="mNote" data-ip="mNotePh">
-      <label class="btn full filebtn" style="margin-top:10px;color:#fff">📤 <span data-i="mUp"></span><input type="file" id="mFile" accept="image/*,video/*" multiple></label>
+      <label class="btn full filebtn" style="margin-top:10px;color:#fff">📤 <span data-i="mUp"></span><input type="file" id="mediaFile" accept="image/*,video/*" multiple></label>
     </div>
     <div class="chips" id="mFilter">
       <button data-f="all" class="on" data-i="fAll"></button>
@@ -183,7 +183,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 18;
+const VERSION = 19;
 // ---------- i18n ----------
 const I = {
 ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Disimpan dalam GitHub (repo private), bukan dalam phone. Gambar dikecilkan auto. Video maksimum 25MB (klip pendek).',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar / video',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -467,7 +467,7 @@ function renderM(){
 }
 document.querySelectorAll('#mFilter button').forEach(b=>b.onclick=()=>{M.f=b.dataset.f;document.querySelectorAll('#mFilter button').forEach(x=>x.classList.toggle('on',x===b));renderM()});
 const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
-$('#mFile').onchange=async e=>{
+$('#mediaFile').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(!S.tok)return toast(t('needSet'));
   const slug=($('#mNote').value||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
   const day=new Date().toISOString().slice(0,10);let ok=0,big=0;
