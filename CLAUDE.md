@@ -51,6 +51,7 @@ createdAt, postedAt, postedGroups: [nama group], note
 
 ## Threads (akaun Threads Faizal)
 - Post `group: "THREADS"` = Threads sahaja. Teks SANGAT pendek (1–2 ayat, ≤150 aksara, wajib ada hook/soalan, gaya manusia), tiada poster. Dijana dari butang `Salin prompt Threads` (`threadsPrompt`, 56 post/7 hari, 2 bahagian).
+- Struktur harian WAJIB: Sesi 1 INFO (8:00 Social tips umum, 10:00 Awareness, 12:00 Consideration, 14:00 Conversion+CTA); Sesi 2 PERTANYAAN (16:00 Social soalan, 18:00 Awareness soalan, 20:00 Consideration soalan, 22:00 Conversion soalan+CTA). Sesi 1 ≤250 aksara, Sesi 2 ≤150.
 - Slot 8 sehari: 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00, 22:00. Faizal tak boleh pasang app desktop → BUKAN cron. Guna rantai `send_later` dalam sesi chat yang ada Claude in Chrome: setiap run post satu, kemudian jadualkan run seterusnya (:59 sebelum slot). Scheduled task cron lama dimatikan.
 - Tiada post Belum untuk slot → Claude tulis sendiri post Threads pendek diringkas dari post FB terkini (bukan salin), simpan sebagai fail THREADS.
 - Report Threads sekali sehari (run 21:59) sahaja.
@@ -98,6 +99,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 13. `threadsPrompt` ikut struktur 4 konten × 2 sesi (Social/Awareness/Consideration/Conversion; sesi 2 dalam bentuk soalan). Fail: index.html, sw.js (fg-v13), CLAUDE.md.
 - 2026-12-11: Versi 12. `threadsPrompt` diperketat: 1–2 ayat ≤150 aksara, wajib hook, gaya manusia, contoh gaya. Jadual Threads tukar ke rantai send_later. Fail: index.html, sw.js (fg-v12), CLAUDE.md.
 - 2026-12-11: Versi 11. Suis platform Facebook/Threads (macam suis bahasa) — paparan FB kembali seperti v9, Threads dalam paparan sendiri (prompt, pratonton tanpa poster, senarai, jadual). Fail: index.html, sw.js (fg-v11), CLAUDE.md.
 - 2026-12-11: Versi 10. Threads: butang `threadsPrompt`, chip Threads + `thSum` dalam Senarai, `fixDates` abaikan THREADS. Fail: index.html, sw.js (fg-v10), CLAUDE.md. Scheduled task Threads 8x sehari dicipta.

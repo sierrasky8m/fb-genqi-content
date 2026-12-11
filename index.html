@@ -160,7 +160,7 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 12;
+const VERSION = 13;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -554,37 +554,42 @@ SATU jadual dalam SATU code block, lajur tepat:
 - Slot Masa: 9:00 pg, 1:00 ptg, 8:30 mlm
 - Dalam Teks Iklan guna <br> untuk baris baru
 - Jangan tulis apa-apa lain di luar code block. JANGAN buat poster sekarang.`}
-function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau tulis post Threads untuk akaun aku. Buat 56 post (7 hari × 8 sehari).
+function threadsPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Kau tulis post Threads untuk akaun aku. Buat 56 post (7 hari × 8 sehari), WAJIB ikut struktur di bawah.
 
 BISNES (untuk kau faham, jangan masukkan semua dalam post)
 - SIERRA WELLNESS — GenQi Massage khusus LELAKI, terapis datang ke rumah (home-to-home)
 - Kawasan: Semenyih, Kajang, Bangi & sekitar. Terapis: Faizal
 - WhatsApp: ${BIZ.wa} | Website: ${BIZ.web}
-- JANGAN sebut harga. JANGAN kata "sembuh/rawat penyakit".
+- JANGAN sebut harga. JANGAN kata "sembuh/rawat penyakit" — guna "bantu legakan", "rasa ringan".
 
-PERATURAN POST (WAJIB)
-- SANGAT PENDEK: 1–2 ayat sahaja, maksimum 150 aksara
-- Mesti ada HOOK yang buat orang nak balas: soalan, pilih A atau B, "korang pernah tak…", "betul tak?", pendapat
-- Tulis macam lelaki Melayu biasa berborak kat Threads: santai, bahasa pasar sikit (tak, kot, je, korang, haha), boleh ada typo kecil, BUKAN bunyi iklan, BUKAN bunyi AI
-- Jangan guna perkataan: "jom rebut", "tawaran istimewa", "anda", "tingkatkan", "pengalaman terbaik"
-- Maksimum 1 emoji, kebanyakan post tiada emoji
-- Topik bercampur: badan lenguh lepas kerja, sakit belakang duduk lama, tidur tak lena, kaki penat, cerita kecil kerja terapis, soalan santai pasal urut
-- Hanya 1 daripada 4 post sebut servis/WhatsApp; selebihnya borak & soalan sahaja
-- Setiap post lain-lain, jangan ulang ayat pembuka
+STRUKTUR SETIAP HARI (8 post, ikut urutan)
+SESI 1 — INFO (beri nilai / maklumat)
+1. 8:00 pg — Social: tips umum hidup, BUKAN pasal servis (cth "3 tips nak tidur lena", "3 tips kekal sihat", "3 tips kurang stres")
+2. 10:00 pg — Awareness: info masalah badan yang berkait servis (lenguh, sakit belakang, kaki penat, tidur tak lena) — belum jual
+3. 12:00 tgh — Consideration: kenapa GenQi / urut di rumah sesuai, cara sesi berjalan, terapis lelaki, privasi
+4. 2:00 ptg — Conversion: ajak booking, CTA jelas (WhatsApp ${BIZ.wa})
+SESI 2 — PERTANYAAN (ulang 4 jenis, tapi dalam bentuk SOALAN untuk orang balas)
+5. 4:00 ptg — Social (soalan): cth "Korang kalau tengah serabut, buat apa?"
+6. 6:00 ptg — Awareness (soalan): cth "Siapa sini kerja duduk 8 jam, belakang rasa macam mana petang-petang?"
+7. 8:00 mlm — Consideration (soalan): cth "Korang lebih selesa urut kat rumah ke pergi kedai? Kenapa?"
+8. 10:00 mlm — Conversion (soalan + CTA): cth "Esok cuti, ada yang nak badan ringan sebelum minggu baru? DM atau WhatsApp ${BIZ.wa}"
 
-CONTOH GAYA (jangan salin)
-- Korang pernah tak bangun pagi rasa belakang macam kena hempap? Ke aku sorang je
-- Lepas kerja korang terus tidur ke main phone dulu sampai tengah malam?
-- Urut kaki ke urut belakang, mana satu korang pilih kalau boleh satu je?
+GAYA (WAJIB)
+- PENDEK: Sesi 2 = 1–2 ayat (≤150 aksara). Sesi 1 = maksimum 3 baris pendek (≤250 aksara); tips boleh guna 1. 2. 3.
+- Setiap post ada HOOK di ayat pertama yang buat orang berhenti scroll / nak balas
+- Tulis macam lelaki Melayu biasa berborak kat Threads: santai, bahasa pasar sikit (tak, kot, je, korang), BUKAN bunyi iklan, BUKAN bunyi AI
+- Jangan guna: "jom rebut", "tawaran istimewa", "anda", "tingkatkan", "pengalaman terbaik"
+- Maksimum 1 emoji
+- Topik setiap hari lain-lain, jangan ulang ayat pembuka
 
 FORMAT JAWAPAN
 Jadual dalam code block, lajur tepat:
 | Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Hashtag |
 - Kumpulan: THREADS untuk semua baris
-- Tarikh: mula ${st}, 8 post sehari (DD/MM/YYYY)
-- Slot Masa: 8:00 pg, 10:00 pg, 12:00 tgh, 2:00 ptg, 4:00 ptg, 6:00 ptg, 8:00 mlm, 10:00 mlm
-- Jenis Konten: Soalan / Borak / Servis
+- Tarikh: mula ${st} (DD/MM/YYYY)
+- Jenis Konten: Social / Awareness / Consideration / Conversion (tambah "- Soalan" untuk Sesi 2)
 - Hashtag: kosongkan, atau SATU topik sahaja
+- Dalam Teks Iklan guna <br> untuk baris baru
 - Hantar Hari 1–4 dulu (32 baris), tunggu aku taip "teruskan", baru Hari 5–7
 - Jangan tulis apa-apa di luar code block.`}
 $('#bThreads').onclick=()=>toChatGPT(threadsPrompt(),false);
