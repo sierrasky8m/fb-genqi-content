@@ -42,17 +42,19 @@ createdAt, postedAt, postedGroups: [nama group], note
 ## Aliran kerja Claude (bila post)
 1. Baca `posts/` dalam `fb-genqi-data`; ambil `status: "Belum"` yang tarikh/slotnya sampai.
 2. Jika ada `poster`, muat turun ke folder kerja (≤3.8 MB) dan upload ke FB melalui `file_upload`.
-3. Post ke group ikut kumpulan slot (A–E), ubah sikit ayat setiap group, jarak 5–10 minit, ≤10 group sesi.
+3. Post ke group ikut kumpulan slot (A–G), ubah sikit ayat setiap group, jarak 5–10 minit, ≤10 group sesi.
 4. Kemas kini fail post: `status`, `postedAt`, `postedGroups`, `note` (contoh: group pending approval).
 
-## Slot mingguan
+## Slot mingguan (7 hari, tiada cuti)
 | Hari | Masa | Kumpulan | Jenis konten |
 |---|---|---|---|
 | Isnin | 09:00 | A: Kajang | Pengenalan servis |
 | Selasa | 20:30 | B: Bangi / BBB | Manfaat urutan |
 | Rabu | 09:00 | C: Semenyih / Beranang / Mantin | Testimoni |
-| Khamis | 20:30 | D: Cheras / Balakong / Putrajaya / Nilai | Promosi / harga |
+| Khamis | 20:30 | D: Cheras / Balakong / Seri Kembangan | Promosi (tanpa harga) |
 | Jumaat | 10:00 | E: Group iklan free / bisnes | Slot kosong + booking |
+| Sabtu | 10:00 | F: Putrajaya / Dengkil / Nilai | Rehat hujung minggu |
+| Ahad | 20:30 | G: Hulu Langat / Broga / Lenggeng | Booking awal minggu depan |
 Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
 ## Tech stack
@@ -85,5 +87,6 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 3. Jadual 7 hari (tambah Sabtu F, Ahad G; D tanpa Putrajaya/Nilai). Ubah SLOTS & weeklyPrompt. Fail: index.html, sw.js (fg-v3), CLAUDE.md.
 - 2026-12-11: Versi 2. Prompt ChatGPT dalam app: kad Langkah 1 (prompt konten mingguan), butang Buat poster setiap kad (prompt poster + gambar mesin), Tetapan Maklumat bisnes (WhatsApp, website, gambar mesin). Fungsi: weeklyPrompt, posterPrompt, toChatGPT, copySync, renderBiz. Fail: index.html, sw.js (fg-v2), CLAUDE.md.
 - 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Repo fb-genqi-content (public) & fb-genqi-data (private, folder posts/ posters/) dicipta; GitHub Pages aktif. Belum: Faizal buat token fine-grained & masukkan dalam Tetapan.

@@ -144,7 +144,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 2;
+const VERSION = 3;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -228,8 +228,10 @@ const SLOTS=[
  {d:{ms:'Isnin',en:'Monday'},tm:'09:00',g:'A',a:{ms:'Kajang',en:'Kajang'},k:{ms:'Pengenalan servis',en:'Service intro'}},
  {d:{ms:'Selasa',en:'Tuesday'},tm:'20:30',g:'B',a:{ms:'Bangi / BBB',en:'Bangi / BBB'},k:{ms:'Manfaat urutan',en:'Massage benefits'}},
  {d:{ms:'Rabu',en:'Wednesday'},tm:'09:00',g:'C',a:{ms:'Semenyih / Beranang / Mantin',en:'Semenyih / Beranang / Mantin'},k:{ms:'Testimoni',en:'Testimonial'}},
- {d:{ms:'Khamis',en:'Thursday'},tm:'20:30',g:'D',a:{ms:'Cheras / Balakong / Putrajaya / Nilai',en:'Cheras / Balakong / Putrajaya / Nilai'},k:{ms:'Promosi / harga',en:'Promo / pricing'}},
- {d:{ms:'Jumaat',en:'Friday'},tm:'10:00',g:'E',a:{ms:'Group iklan free / bisnes',en:'Free-ads / business groups'},k:{ms:'Slot kosong + booking',en:'Open slots + booking'}}];
+ {d:{ms:'Khamis',en:'Thursday'},tm:'20:30',g:'D',a:{ms:'Cheras / Balakong / Seri Kembangan',en:'Cheras / Balakong / Seri Kembangan'},k:{ms:'Promosi',en:'Promo'}},
+ {d:{ms:'Jumaat',en:'Friday'},tm:'10:00',g:'E',a:{ms:'Group iklan free / bisnes',en:'Free-ads / business groups'},k:{ms:'Slot kosong + booking',en:'Open slots + booking'}},
+ {d:{ms:'Sabtu',en:'Saturday'},tm:'10:00',g:'F',a:{ms:'Putrajaya / Dengkil / Nilai',en:'Putrajaya / Dengkil / Nilai'},k:{ms:'Rehat hujung minggu',en:'Weekend relaxation'}},
+ {d:{ms:'Ahad',en:'Sunday'},tm:'20:30',g:'G',a:{ms:'Hulu Langat / Broga / Lenggeng',en:'Hulu Langat / Broga / Lenggeng'},k:{ms:'Booking awal minggu depan',en:'Early booking for next week'}}];
 function renderSlots(){$('#slotInfo').textContent=SLOTS.map(s=>`${s.d[LANG]} ${s.tm} — ${s.g}: ${s.a[LANG]} — ${s.k[LANG]}`).join('\n')}
 
 // ---------- GitHub API ----------
@@ -405,7 +407,7 @@ const webShort=()=>BIZ.web.replace(/^https?:\/\//,'').replace(/\/$/,'');
 (function(){const d=new Date();const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);$('#wkDate').value=d.toISOString().slice(0,10)})();
 const dmy=iso=>{const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`};
 
-function weeklyPrompt(start){return `Kau copywriter untuk bisnes aku. Buat konten iklan Facebook Group untuk 1 minggu (5 post).
+function weeklyPrompt(start){return `Kau copywriter untuk bisnes aku. Buat konten iklan Facebook Group untuk 1 minggu penuh (7 post, Isnin hingga Ahad, setiap hari tanpa cuti).
 
 BISNES
 - Nama: SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI
@@ -416,12 +418,14 @@ BISNES
 - Website: ${BIZ.web}
 - JANGAN sebut harga. Untuk harga, ajak pelanggan WhatsApp atau layari website.
 
-JADUAL (5 post)
+JADUAL (7 post — satu setiap hari)
 Isnin 9:00 pg – A: Kajang – Pengenalan servis
 Selasa 8:30 mlm – B: Bangi – Manfaat urutan (lenguh, sakit pinggang, penat kerja)
 Rabu 9:00 pg – C: Semenyih/Beranang/Mantin – Testimoni
-Khamis 8:30 mlm – D: Cheras/Balakong/Putrajaya/Nilai – Promosi (tanpa harga)
+Khamis 8:30 mlm – D: Cheras/Balakong/Seri Kembangan – Promosi (tanpa harga)
 Jumaat 10:00 pg – E: Group iklan free & bisnes – Slot kosong + cara booking
+Sabtu 10:00 pg – F: Putrajaya/Dengkil/Nilai – Rehat hujung minggu (manjakan diri lepas seminggu kerja)
+Ahad 8:30 mlm – G: Hulu Langat/Broga/Lenggeng – Booking awal untuk minggu depan
 
 GAYA TEKS
 - Bahasa Melayu santai, macam orang tempatan tulis sendiri, bukan bunyi AI
@@ -432,7 +436,7 @@ GAYA TEKS
 - Setiap minggu ayat mesti berbeza
 
 FORMAT JAWAPAN (WAJIB)
-Beri SATU jadual dalam SATU code block, lajur tepat begini:
+Beri SATU jadual (7 baris, Isnin–Ahad) dalam SATU code block, lajur tepat begini:
 | Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Idea Poster | Hashtag |
 - Tarikh: DD/MM/YYYY
 - Dalam Teks Iklan guna <br> untuk baris baru
