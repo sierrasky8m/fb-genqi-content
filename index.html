@@ -125,11 +125,10 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
       <p class="hint" data-i="mHint"></p>
       <label data-i="mNote"></label>
       <input id="mNote" data-ip="mNotePh">
-      <label class="btn full filebtn" style="margin-top:10px;color:#fff">📤 <span data-i="mUp"></span><input type="file" id="mediaFile" accept="image/*,video/*" multiple></label>
+      <label class="btn full filebtn" style="margin-top:10px;color:#fff">📤 <span data-i="mUp"></span><input type="file" id="mediaFile" accept="image/*" multiple></label>
     </div>
     <div class="chips" id="mFilter">
-      <button data-f="all" class="on" data-i="fAll"></button>
-      <button data-f="img" data-i="mImg"></button>
+      <button data-f="img" class="on" data-i="mImg"></button>
       <button data-f="vid" data-i="mVid"></button>
     </div>
     <div class="mgrid" id="mList"></div>
@@ -183,10 +182,10 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <div id="toast"></div>
 
 <script>
-const VERSION = 21;
+const VERSION = 22;
 // ---------- i18n ----------
 const I = {
-ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Disimpan dalam GitHub (repo private), bukan dalam phone. Gambar dikecilkan auto. Video maksimum 25MB (klip pendek).',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar / video',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
+ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Gambar disimpan dalam GitHub (repo private), dikecilkan auto. Video disimpan dalam Google Drive — tekan tab Video.',mVidHint:'Video (testimoni, setup, dll) disimpan dalam Google Drive, folder "SIERRA WELLNESS - Video". Tekan butang → dalam Drive tekan + → Upload → pilih video.',mVidBtn:'Upload / tengok video di Google Drive',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
 pasteH:'Tampal konten dari ChatGPT',pasteHint:'Salin jadual konten dari ChatGPT, tampal di sini, tekan Semak. Lepas itu letak poster dan Hantar ke Claude.',
 pastePh:'Tampal jadual di sini…',fromClip:'Tampal dari clipboard',parse:'Semak',manual:'+ Tambah satu post manual',
 clear:'Kosongkan',sendN:n=>'Hantar '+n+' post ke Claude',
@@ -209,7 +208,7 @@ posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat Ch
 copied:'Prompt disalin ✓ Buka ChatGPT dan tampal.',copyFail:'Gagal salin — cuba tekan sekali lagi',sharedOk:'Prompt dihantar. Jika teks tiada dalam ChatGPT, tampal sahaja (sudah disalin).',
 bizH:'Maklumat bisnes',bizHint:'Digunakan dalam prompt ChatGPT.',machine:'Gambar sebenar mesin GenQi (dilampirkan untuk poster)',
 logoLbl:'Logo rasmi SIERRA WELLNESS (lampirkan bersama gambar mesin dalam ChatGPT)',lAdd:'Pilih logo',lChg:'Tukar logo',mAdd:'Pilih gambar mesin',mChg:'Tukar gambar mesin',bizSaved:'Maklumat bisnes disimpan',noMachine:'Letak gambar mesin dalam Tetapan dulu (supaya poster guna mesin sebenar)'},
-en:{nMedia:'Media',mH:'Store GenQi photos & videos',mHint:'Stored in GitHub (private repo), not on the phone. Photos are resized automatically. Videos max 25MB (short clips).',mNote:'Note (optional, e.g. machine, home setup, testimonial)',mNotePh:'e.g. machine setup',mUp:'Choose photos / videos',mImg:'Photos',mVid:'Videos',mUping:(i,n)=>'Uploading '+i+'/'+n+'…',mDone:n=>n+' file(s) saved',mBig:n=>n+' too large (>25MB) — skipped',mEmpty:'No media yet',mDl:'Save',mDel:'Delete',mDelQ:'Delete this file?',mPlay:'Play',title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
+en:{nMedia:'Media',mH:'Store GenQi photos & videos',mHint:'Photos are stored in GitHub (private repo), resized automatically. Videos are stored in Google Drive — tap the Video tab.',mVidHint:'Videos (testimonials, setup, etc.) are stored in Google Drive, folder "SIERRA WELLNESS - Video". Tap the button → in Drive tap + → Upload → choose the video.',mVidBtn:'Upload / view videos in Google Drive',mNote:'Note (optional, e.g. machine, home setup, testimonial)',mNotePh:'e.g. machine setup',mUp:'Choose photos',mImg:'Photos',mVid:'Videos',mUping:(i,n)=>'Uploading '+i+'/'+n+'…',mDone:n=>n+' file(s) saved',mBig:n=>n+' too large (>25MB) — skipped',mEmpty:'No media yet',mDl:'Save',mDel:'Delete',mDelQ:'Delete this file?',mPlay:'Play',title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
 pasteH:'Paste content from ChatGPT',pasteHint:'Copy the content table from ChatGPT, paste it here, tap Check. Then add posters and Send to Claude.',
 pastePh:'Paste the table here…',fromClip:'Paste from clipboard',parse:'Check',manual:'+ Add one post manually',
 clear:'Clear',sendN:n=>'Send '+n+' post(s) to Claude',
@@ -444,7 +443,8 @@ function renderQ(){
   });
 }
 // ---------- MEDIA (fb-genqi-data/media/) ----------
-const M={loaded:false,items:[],f:'all',url:{}};
+const M={loaded:false,items:[],f:'img',url:{}};
+const VIDEO_DRIVE='https://drive.google.com/drive/folders/1tKmsyW2wUx-3ONzcZ0FnKy_ZZmvIok2R'; // video disimpan di Google Drive (folder SIERRA WELLNESS - Video)
 const isVid=n=>/\.(mp4|mov|m4v|webm|3gp)$/i.test(n);
 async function loadM(){const L=$('#mList');L.innerHTML=`<div class="empty" style="grid-column:1/-1">${t('loading')}</div>`;
   try{M.items=((await gh('media',{allow404:true}))||[]).filter(f=>f.type==='file').sort((a,b)=>b.name.localeCompare(a.name));M.loaded=true;renderM()}
@@ -455,8 +455,10 @@ async function blobUrl(path){if(!M.url[path]){const b=await gh(path,{raw:true,bl
   M.url[path]=URL.createObjectURL(new Blob([b],{type:MIME[ext]||b.type}))}return M.url[path]}
 const mObs='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mObs.unobserve(e.target);blobUrl(e.target.dataset.p).then(u=>e.target.src=u).catch(()=>{})}}),{rootMargin:'200px'}):null;
 function renderM(){
-  const L=$('#mList');if(!M.loaded)return;
-  const it=M.items.filter(f=>M.f==='all'||(M.f==='vid')===isVid(f.name));
+  const L=$('#mList');
+  if(M.f==='vid'){L.innerHTML=`<div class="card" style="grid-column:1/-1"><p class="hint">${t('mVidHint')}</p><a class="btn full" target="_blank" rel="noopener" href="${VIDEO_DRIVE}">🎬 ${t('mVidBtn')}</a></div>`;return}
+  if(!M.loaded)return;
+  const it=M.items.filter(f=>!isVid(f.name));
   if(!it.length){L.innerHTML=`<div class="empty" style="grid-column:1/-1">${t('mEmpty')}</div>`;return}
   L.innerHTML='';
   it.forEach(f=>{const d=document.createElement('div');d.className='mitem';const v=isVid(f.name);

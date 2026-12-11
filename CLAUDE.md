@@ -72,7 +72,8 @@ createdAt, postedAt, postedGroups: [nama group], note
 Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
 ## Media (tab `t-media` dalam app Konten)
-- Faizal simpan gambar & video GenQi untuk konten. Fail dalam `fb-genqi-data/media/` (GitHub, bukan phone). Gambar → `toJpeg` 1600px; video ≤25MB (klip pendek) upload terus. Nama fail ikut tarikh + nota slug.
+- GAMBAR → GitHub `fb-genqi-data/media/` (`toJpeg` 1600px, nama ikut tarikh + nota slug).
+- VIDEO → Google Drive (akaun hrpartner.advisory@gmail.com), folder "SIERRA WELLNESS - Video" id `1tKmsyW2wUx-3ONzcZ0FnKy_ZZmvIok2R` (`VIDEO_DRIVE`). Chip Video dalam app = butang buka folder Drive; Faizal upload sendiri dalam Drive. Claude baca video melalui connector Google Drive. (Connector Drive had upload ~7MB — Claude tak boleh upload video besar.)
 - Senarai guna Contents API (`gh('media')`), papar melalui blob URL (repo private), lazy load `IntersectionObserver`. Tekan gambar = paparan penuh; butang Padam sahaja (butang Simpan dibuang — Faizal tak perlu muat turun).
 - Claude: bila buat konten, rujuk `media/` dulu untuk gambar sebenar.
 
@@ -114,6 +115,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 22. Media: video dipindah ke Google Drive (folder SIERRA WELLNESS - Video); upload app kini gambar sahaja; chip Video = butang buka folder Drive. Fail: index.html, sw.js (fg-v22), CLAUDE.md. Belum: 1 video .mov lama masih dalam media/ GitHub (disembunyi).
 - 2026-12-11: Versi 21. Media: video tak boleh main di iPhone — blob dari GitHub tiada MIME; `blobUrl` kini set jenis ikut sambungan fail (mov→video/quicktime, mp4→video/mp4). Fail: index.html, sw.js (fg-v21), CLAUDE.md.
 - 2026-12-11: Versi 20. Media: buang butang Simpan; tekan gambar untuk paparan penuh. Fail: index.html, sw.js (fg-v20), CLAUDE.md.
 - 2026-12-11: Versi 19. Baiki tab Media: id input `mFile` bertembung dengan input gambar mesin di Tetapan → upload Media tersimpan sebagai gambar mesin (BIZ.img). Input Media kini `#mediaFile`. Fail: index.html, sw.js (fg-v19), CLAUDE.md.
