@@ -149,7 +149,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 8;
+const VERSION = 9;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -460,7 +460,10 @@ Beri SATU jadual (7 baris, Isnin–Ahad) dalam SATU code block, lajur tepat begi
 
 Minggu bermula: ${dmy(start)}`}
 
-function posterPrompt(p){return `Buat SATU poster iklan Facebook untuk post di bawah.
+function posterPrompt(p){return `Buat SATU poster iklan Facebook yang BARU untuk post di bawah.
+
+PENTING: Ini poster BERBEZA daripada poster sebelum ini dalam chat ini. JANGAN guna semula, salin atau edit poster sebelum ini. Reka susun atur baharu ikut isi post ini.
+TAJUK BESAR poster MESTI tentang: "${p.type}" (bukan tajuk poster lain).
 
 LOGO: guna LOGO RASMI SIERRA WELLNESS yang aku lampirkan awal dalam chat ini — tepat seperti asal, jangan reka logo baru atau ubah bentuknya. Jika logo tiada dalam chat ini, minta aku upload dulu.
 MESIN: guna gambar sebenar mesin GenQi yang aku lampirkan awal dalam chat ini. Mesin dalam poster MESTI sama rupa seperti gambar itu. Jangan reka atau lukis mesin lain. Jika tiada gambar dalam chat ini, minta aku upload dulu.
@@ -476,6 +479,7 @@ PERATURAN POSTER
 - Tema: hijau gelap & emas, kemas, profesional, sesuai untuk lelaki
 - Nama jenama MESTI dieja tepat: "SIERRA WELLNESS" (huruf besar). Semak setiap huruf: S-I-E-R-R-A W-E-L-L-N-E-S-S. Jangan "Sierra Welness", "Siera" atau ejaan lain.
 - Tulis "GenQi Massage" dengan ejaan tepat ini.
+- Isi poster mesti ikut Idea poster & Teks iklan post INI (contoh: jika ada langkah/senarai, paparkan langkah itu)
 - Teks poster ringkas sahaja: tajuk pendek + 1 baris + "WhatsApp ${BIZ.wa}" + "${webShort()}"
 - Jangan sebut harga.
 - Semak semua ejaan dalam gambar sebelum hantar.
