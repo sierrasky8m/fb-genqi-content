@@ -12,6 +12,7 @@ Faizal salin jadual konten iklan dari ChatGPT, tampal dalam app ini di telefon, 
 - `fg_set` – `{tok, own, repo}` (default own `sierrasky8m`, repo `fb-genqi-data`)
 - `fg_lang` – `ms` / `en`
 - `fg_pv` – pratonton belum dihantar (tanpa poster)
+- `fg_biz` – `{wa, web, img}` maklumat bisnes + gambar mesin GenQi (dataURL JPEG ≤1024px) untuk prompt ChatGPT
 
 ### Struktur repo data
 ```
@@ -32,6 +33,11 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Terima jadual markdown (`| … |`, `<br>` jadi baris baru), TSV (salin dari sheet), atau JSON.
 - Lajur dikenal ikut nama (BM/EN) melalui `COLS` + `mapHead()`. Susunan semakan penting (idea → fail → teks).
 - Tiada jadual → seluruh teks jadi satu post.
+
+## Aliran Faizal (dalam app)
+1. Langkah 1: pilih tarikh Isnin → `Hantar prompt konten ke ChatGPT` (`weeklyPrompt()`; Web Share + salin ke clipboard).
+2. Langkah 2: tampal jadual → Semak → setiap kad: `Buat poster di ChatGPT` (`posterPrompt(p)` + gambar mesin dilampir melalui Web Share) → simpan poster → Pilih poster → Hantar ke Claude.
+- Teks prompt sentiasa BM (untuk ChatGPT); UI ikut bahasa.
 
 ## Aliran kerja Claude (bila post)
 1. Baca `posts/` dalam `fb-genqi-data`; ambil `status: "Belum"` yang tarikh/slotnya sampai.
@@ -79,4 +85,5 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 2. Prompt ChatGPT dalam app: kad Langkah 1 (prompt konten mingguan), butang Buat poster setiap kad (prompt poster + gambar mesin), Tetapan Maklumat bisnes (WhatsApp, website, gambar mesin). Fungsi: weeklyPrompt, posterPrompt, toChatGPT, copySync, renderBiz. Fail: index.html, sw.js (fg-v2), CLAUDE.md.
 - 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Repo fb-genqi-content (public) & fb-genqi-data (private, folder posts/ posters/) dicipta; GitHub Pages aktif. Belum: Faizal buat token fine-grained & masukkan dalam Tetapan.

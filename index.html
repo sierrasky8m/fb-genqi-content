@@ -65,7 +65,14 @@ nav button.on{color:var(--g)}
   <!-- TAMPAL -->
   <section class="tab on" id="t-paste">
     <div class="card">
-      <h2 data-i="pasteH"></h2>
+      <h2 data-i="s1H"></h2>
+      <p class="hint" data-i="s1Hint"></p>
+      <label data-i="weekStart"></label>
+      <input id="wkDate" type="date">
+      <button class="btn full" id="bWeek" style="margin-top:10px" data-i="s1Btn"></button>
+    </div>
+    <div class="card">
+      <h2 data-i="pasteH2"></h2>
       <p class="hint" data-i="pasteHint"></p>
       <textarea id="paste" data-ip="pastePh"></textarea>
       <div class="row" style="margin-top:8px">
@@ -110,6 +117,18 @@ nav button.on{color:var(--g)}
       </div>
     </div>
     <div class="card">
+      <h2 data-i="bizH"></h2>
+      <p class="hint" data-i="bizHint"></p>
+      <div class="grid2">
+        <div><label>WhatsApp</label><input id="bWa" inputmode="tel"></div>
+        <div><label>Website</label><input id="bWeb" inputmode="url"></div>
+      </div>
+      <label data-i="machine"></label>
+      <img id="mImg" class="thumb" style="display:none" alt="">
+      <label class="btn sec full filebtn" style="margin:8px 0 0;color:var(--g)"><span id="mBtnTx"></span><input type="file" id="mFile" accept="image/*"></label>
+      <button class="btn full" id="bBizSave" style="margin-top:8px" data-i="save"></button>
+    </div>
+    <div class="card">
       <h2 data-i="slotH"></h2>
       <p class="hint" data-i="slotHint"></p>
       <div class="txt" id="slotInfo" style="font-size:13px"></div>
@@ -125,7 +144,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 1;
+const VERSION = 2;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -143,7 +162,14 @@ parsedN:n=>n+' post dijumpai',noRows:'Tiada jadual dijumpai — dimasukkan sebag
 sending:(i,n)=>'Menghantar '+i+'/'+n+'…',sentN:n=>n+' post dihantar ke Claude ✓',sendErr:'Ralat hantar: ',
 qEmpty:'Tiada post',loading:'Memuatkan…',del:'Padam',delQ:'Padam post ini?',deleted:'Dipadam',
 postedAt:'Dipost',note:'Nota',st:{'Belum':'Belum','Dah post':'Dah post','Gagal':'Gagal'},confirmClear:'Kosongkan semua pratonton?',
-needText:'Teks iklan kosong'},
+needText:'Teks iklan kosong',
+s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Pilih tarikh Isnin, tekan butang. Pilih ChatGPT dalam senarai kongsi (prompt juga disalin — tampal jika perlu). Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
+weekStart:'Minggu bermula (Isnin)',s1Btn:'Hantar prompt konten ke ChatGPT',
+pasteH2:'Langkah 2: Tampal jadual dari ChatGPT',
+posterBtn:'Buat poster di ChatGPT',posterHint:'Pilih ChatGPT. Gambar mesin dilampirkan automatik. Simpan poster ke Photos, kemudian tekan Pilih poster.',
+copied:'Prompt disalin. Buka ChatGPT dan tampal.',sharedOk:'Prompt dihantar. Jika teks tiada dalam ChatGPT, tampal sahaja (sudah disalin).',
+bizH:'Maklumat bisnes',bizHint:'Digunakan dalam prompt ChatGPT.',machine:'Gambar sebenar mesin GenQi (dilampirkan untuk poster)',
+mAdd:'Pilih gambar mesin',mChg:'Tukar gambar mesin',bizSaved:'Maklumat bisnes disimpan',noMachine:'Letak gambar mesin dalam Tetapan dulu (supaya poster guna mesin sebenar)'},
 en:{title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
 pasteH:'Paste content from ChatGPT',pasteHint:'Copy the content table from ChatGPT, paste it here, tap Check. Then add posters and Send to Claude.',
 pastePh:'Paste the table here…',fromClip:'Paste from clipboard',parse:'Check',manual:'+ Add one post manually',
@@ -159,7 +185,14 @@ parsedN:n=>n+' post(s) found',noRows:'No table found — added as one post',empt
 sending:(i,n)=>'Sending '+i+'/'+n+'…',sentN:n=>n+' post(s) sent to Claude ✓',sendErr:'Send error: ',
 qEmpty:'No posts',loading:'Loading…',del:'Delete',delQ:'Delete this post?',deleted:'Deleted',
 postedAt:'Posted',note:'Note',st:{'Belum':'Pending','Dah post':'Posted','Gagal':'Failed'},confirmClear:'Clear all previews?',
-needText:'Ad text is empty'}
+needText:'Ad text is empty',
+s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Pick the Monday date and tap the button. Choose ChatGPT in the share list (the prompt is also copied — paste if needed). When ChatGPT replies, copy the table and paste it below.',
+weekStart:'Week starting (Monday)',s1Btn:'Send content prompt to ChatGPT',
+pasteH2:'Step 2: Paste the table from ChatGPT',
+posterBtn:'Make poster in ChatGPT',posterHint:'Choose ChatGPT. The machine photo is attached automatically. Save the poster to Photos, then tap Choose poster.',
+copied:'Prompt copied. Open ChatGPT and paste.',sharedOk:'Prompt sent. If the text is missing in ChatGPT, just paste (already copied).',
+bizH:'Business info',bizHint:'Used in the ChatGPT prompts.',machine:'Real GenQi machine photo (attached for posters)',
+mAdd:'Choose machine photo',mChg:'Change machine photo',bizSaved:'Business info saved',noMachine:'Add the machine photo in Settings first (so posters use the real machine)'}
 };
 let LANG = localStorage.getItem('fg_lang') || 'ms';
 function t(k,...a){const v=(I[LANG][k]!==undefined?I[LANG][k]:I.ms[k]);return typeof v==='function'?v(...a):v}
@@ -169,7 +202,7 @@ function applyLang(){
   document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=t(e.dataset.ih));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  renderSlots();renderPv();renderQ();
+  renderSlots();renderPv();renderQ();renderBiz();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
 
@@ -279,12 +312,15 @@ function renderPv(){
       <label>${t('hashtag')}</label><input data-k="hashtag" value="${esc(p.hashtag)}">
       ${p.posterIdea?`<label>${t('posterIdea')}</label><div class="hint" style="font-size:13px">${esc(p.posterIdea)}${p.posterFile?' ('+esc(p.posterFile)+')':''}</div>`:''}
       ${p.poster?`<img class="thumb" src="${p.poster}">`:''}
+      <button class="btn full" data-gpt style="margin-top:10px">🎨 ${t('posterBtn')}</button>
+      <div class="hint" style="font-size:12px;margin-top:4px">${t('posterHint')}</div>
       <div class="row" style="margin-top:8px">
         <label class="btn sec filebtn" style="margin:0;color:var(--g);font-size:14px">${p.poster?t('chgPoster'):t('addPoster')}<input type="file" accept="image/*"></label>
         <button class="btn red" data-x>${t('remove')}</button></div>`;
     d.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{p[e.dataset.k]=e.value;savePv()});
     d.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;p.poster=await toJpeg(f);renderPv()};
     d.querySelector('[data-x]').onclick=()=>{PV.splice(i,1);savePv();renderPv()};
+    d.querySelector('[data-gpt]').onclick=()=>{if(!BIZ.img)return toast(t('noMachine'),4500);toChatGPT(posterPrompt(p),true)};
     L.appendChild(d);
   });
   $('#pvBar').style.display=PV.length?'block':'none';
@@ -351,6 +387,91 @@ function renderQ(){
   });
 }
 async function loadImg(path,el){try{if(!Q.imgs[path])Q.imgs[path]=URL.createObjectURL(await gh(path,{raw:true,blob:true}));el.src=Q.imgs[path]}catch(e){el.remove()}}
+
+// ---------- bisnes & prompt ChatGPT ----------
+const BIZ=Object.assign({wa:'012-426 2446',web:'https://wellness.mysierrasystem.com',img:''},JSON.parse(localStorage.getItem('fg_biz')||'{}'));
+function renderBiz(){
+  if(!$('#bWa'))return;
+  $('#bWa').value=BIZ.wa;$('#bWeb').value=BIZ.web;
+  const im=$('#mImg');if(BIZ.img){im.src=BIZ.img;im.style.display='block'}else im.style.display='none';
+  $('#mBtnTx').textContent=BIZ.img?t('mChg'):t('mAdd');
+}
+function saveBiz(){try{localStorage.setItem('fg_biz',JSON.stringify(BIZ));return true}catch(e){toast(e.message,5000);return false}}
+$('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;BIZ.img=await toJpeg(f,1024,.8);if(saveBiz())toast(t('bizSaved'));renderBiz()};
+$('#bBizSave').onclick=()=>{BIZ.wa=$('#bWa').value.trim();BIZ.web=$('#bWeb').value.trim();if(saveBiz())toast(t('bizSaved'))};
+const webShort=()=>BIZ.web.replace(/^https?:\/\//,'').replace(/\/$/,'');
+
+// Tarikh Isnin akan datang (default)
+(function(){const d=new Date();const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);$('#wkDate').value=d.toISOString().slice(0,10)})();
+const dmy=iso=>{const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`};
+
+function weeklyPrompt(start){return `Kau copywriter untuk bisnes aku. Buat konten iklan Facebook Group untuk 1 minggu (5 post).
+
+BISNES
+- Nama: SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI
+- Home-to-home: terapis datang ke rumah pelanggan
+- Kawasan: Semenyih, Kajang, Bangi, Beranang, Broga, Nilai, Mantin, Putrajaya, Balakong, Cheras Selatan, Seri Kembangan, Dengkil
+- FB: Terapis Faizal
+- WhatsApp: ${BIZ.wa}
+- Website: ${BIZ.web}
+- JANGAN sebut harga. Untuk harga, ajak pelanggan WhatsApp atau layari website.
+
+JADUAL (5 post)
+Isnin 9:00 pg – A: Kajang – Pengenalan servis
+Selasa 8:30 mlm – B: Bangi – Manfaat urutan (lenguh, sakit pinggang, penat kerja)
+Rabu 9:00 pg – C: Semenyih/Beranang/Mantin – Testimoni
+Khamis 8:30 mlm – D: Cheras/Balakong/Putrajaya/Nilai – Promosi (tanpa harga)
+Jumaat 10:00 pg – E: Group iklan free & bisnes – Slot kosong + cara booking
+
+GAYA TEKS
+- Bahasa Melayu santai, macam orang tempatan tulis sendiri, bukan bunyi AI
+- 60–120 patah perkataan, 2–5 emoji
+- Tutup dengan ajakan: WhatsApp ${BIZ.wa} atau website ${BIZ.web}
+- Jangan dakwa "sembuh/rawat penyakit" — guna "bantu legakan", "rasa segar"
+- Testimoni: tulis [TESTIMONI SEBENAR DIPERLUKAN], jangan reka
+- Setiap minggu ayat mesti berbeza
+
+FORMAT JAWAPAN (WAJIB)
+Beri SATU jadual dalam SATU code block, lajur tepat begini:
+| Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Idea Poster | Hashtag |
+- Tarikh: DD/MM/YYYY
+- Dalam Teks Iklan guna <br> untuk baris baru
+- Jangan tulis apa-apa lain di luar code block
+- JANGAN buat poster/gambar sekarang (poster diminta berasingan)
+
+Minggu bermula: ${dmy(start)}`}
+
+function posterPrompt(p){return `Buat SATU poster iklan Facebook untuk post di bawah.
+
+GAMBAR DILAMPIRKAN = gambar sebenar mesin GenQi. Mesin dalam poster MESTI sama rupa seperti gambar ini. Jangan reka atau lukis mesin lain. Jika gambar tiada, minta aku upload dulu.
+
+POST
+- Tarikh/slot: ${p.date} ${p.slot}
+- Jenis konten: ${p.type}
+- Idea poster: ${p.posterIdea||'-'}
+- Teks iklan (rujukan mesej): ${p.text.replace(/\n+/g,' ')}
+
+PERATURAN POSTER
+- Saiz segi empat sama 1080x1080
+- Tema: hijau gelap & emas, kemas, profesional, sesuai untuk lelaki
+- Nama jenama MESTI dieja tepat: "SIERRA WELLNESS" (huruf besar). Semak setiap huruf: S-I-E-R-R-A W-E-L-L-N-E-S-S. Jangan "Sierra Welness", "Siera" atau ejaan lain.
+- Tulis "GenQi Massage" dengan ejaan tepat ini.
+- Teks poster ringkas sahaja: tajuk pendek + 1 baris + "WhatsApp ${BIZ.wa}" + "${webShort()}"
+- Jangan sebut harga.
+- Semak semua ejaan dalam gambar sebelum hantar.
+
+Hantar poster sahaja, tanpa penerangan panjang.`}
+
+function copySync(txt){const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+function dataUrlFile(du,name){const [h,b]=du.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:h.match(/:(.*?);/)[1]})}
+function toChatGPT(text,withImg){
+  copySync(text); // salin dulu (dalam gesture pengguna)
+  const data={text};
+  if(withImg&&BIZ.img){const f=dataUrlFile(BIZ.img,'mesin-genqi.jpg');if(navigator.canShare&&navigator.canShare({files:[f]}))data.files=[f]}
+  if(navigator.share){navigator.share(data).then(()=>toast(t('sharedOk'),4500)).catch(e=>{if(e.name!=='AbortError'){toast(t('copied'),4000)}});}
+  else{toast(t('copied'),4000);window.open('https://chatgpt.com/','_blank')}
+}
+$('#bWeek').onclick=()=>toChatGPT(weeklyPrompt($('#wkDate').value||new Date().toISOString().slice(0,10)),false);
 
 // ---------- init ----------
 applyLang();
