@@ -1,0 +1,82 @@
+# Konten FB GenQi (PWA)
+
+## Tujuan
+Faizal salin jadual konten iklan dari ChatGPT, tampal dalam app ini di telefon, letak poster, tekan Hantar. App simpan setiap post sebagai fail dalam repo GitHub **private** `sierrasky8m/fb-genqi-data`. Claude baca repo itu, post ke Facebook group (akaun "Terapis Faizal", Claude in Chrome), kemudian kemas kini status.
+
+## Struktur sistem
+- App: satu halaman statik (repo public `sierrasky8m/fb-genqi-content`, GitHub Pages). Tiada backend.
+- Data: repo private `sierrasky8m/fb-genqi-data`, ditulis terus dari telefon melalui GitHub REST API (Contents API) guna token fine-grained Faizal.
+- Token disimpan dalam `localStorage` telefon sahaja (`fg_set`), BUKAN dalam repo.
+
+### localStorage
+- `fg_set` – `{tok, own, repo}` (default own `sierrasky8m`, repo `fb-genqi-data`)
+- `fg_lang` – `ms` / `en`
+- `fg_pv` – pratonton belum dihantar (tanpa poster)
+
+### Struktur repo data
+```
+posts/<id>.json     # satu post
+posters/<id>.jpg    # poster (JPEG ≤1600px)
+```
+`id` = `YYYY-MM-DD-xxxxx` (tarikh post + rawak).
+
+Medan post:
+```
+id, date (DD/MM/YYYY), day, slot, group, type, text, hashtag,
+posterIdea, posterFile, poster (path atau null),
+status: "Belum" | "Dah post" | "Gagal",
+createdAt, postedAt, postedGroups: [nama group], note
+```
+
+### Parser tampal (`parsePaste`)
+- Terima jadual markdown (`| … |`, `<br>` jadi baris baru), TSV (salin dari sheet), atau JSON.
+- Lajur dikenal ikut nama (BM/EN) melalui `COLS` + `mapHead()`. Susunan semakan penting (idea → fail → teks).
+- Tiada jadual → seluruh teks jadi satu post.
+
+## Aliran kerja Claude (bila post)
+1. Baca `posts/` dalam `fb-genqi-data`; ambil `status: "Belum"` yang tarikh/slotnya sampai.
+2. Jika ada `poster`, muat turun ke folder kerja (≤3.8 MB) dan upload ke FB melalui `file_upload`.
+3. Post ke group ikut kumpulan slot (A–E), ubah sikit ayat setiap group, jarak 5–10 minit, ≤10 group sesi.
+4. Kemas kini fail post: `status`, `postedAt`, `postedGroups`, `note` (contoh: group pending approval).
+
+## Slot mingguan
+| Hari | Masa | Kumpulan | Jenis konten |
+|---|---|---|---|
+| Isnin | 09:00 | A: Kajang | Pengenalan servis |
+| Selasa | 20:30 | B: Bangi / BBB | Manfaat urutan |
+| Rabu | 09:00 | C: Semenyih / Beranang / Mantin | Testimoni |
+| Khamis | 20:30 | D: Cheras / Balakong / Putrajaya / Nilai | Promosi / harga |
+| Jumaat | 10:00 | E: Group iklan free / bisnes | Slot kosong + booking |
+Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
+
+## Tech stack
+HTML + CSS + vanilla JS dalam `index.html`. GitHub REST API. Hosting: GitHub Pages.
+
+## Folder
+```
+index.html              # UI + logik
+manifest.webmanifest    # PWA manifest
+sw.js                   # service worker (network-first, tak cache api.github.com)
+icons/                  # 192, 512, maskable, apple-touch
+CLAUDE.md
+```
+
+## Peraturan dev
+- DWIBAHASA (BM/EN) WAJIB: kamus `I.ms` / `I.en`; teks statik `data-i` / `data-ih` / `data-ip`; dinamik `t('kunci')`. Tambah kunci dalam KEDUA-DUA bahasa. Jangan namakan pemboleh ubah tempatan `t`.
+- Nilai `status` disimpan dalam BM (stabil); paparan diterjemah melalui `t('st')`.
+- Jangan tukar nama key localStorage atau struktur fail post tanpa migrasi.
+- Setiap update: naikkan `VERSION` dalam `index.html` dan `sw.js` (`fg-vN`).
+
+## Deployment
+Push ke `main` → GitHub Pages (Settings → Pages → Deploy from branch `main` / root).
+URL: https://sierrasky8m.github.io/fb-genqi-content/
+Telefon: buka URL → Add to Home Screen / Install app.
+
+### Token GitHub (sekali sahaja)
+GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate:
+- Repository access: Only select repositories → `fb-genqi-data`
+- Permissions: Contents → Read and write
+Tampal token dalam tab Tetapan app.
+
+## Rekod tugasan
+- 2026-12-11: Versi 1. Fail: index.html, manifest.webmanifest, sw.js, icons/*, CLAUDE.md. Tab Tampal (parse jadual + poster + hantar), Senarai (status, padam post Belum), Tetapan (token, uji sambungan, jadual slot). Belum: Faizal cipta 2 repo + token; GitHub Pages.
