@@ -12,7 +12,7 @@ Faizal salin jadual konten iklan dari ChatGPT, tampal dalam app ini di telefon, 
 - `fg_set` – `{tok, own, repo}` (default own `sierrasky8m`, repo `fb-genqi-data`)
 - `fg_lang` – `ms` / `en`
 - `fg_pv` – pratonton belum dihantar (tanpa poster)
-- `fg_biz` – `{wa, web, img}` maklumat bisnes + gambar mesin GenQi (dataURL JPEG ≤1024px) untuk prompt ChatGPT
+- `fg_biz` – `{wa, web, img, logo}` maklumat bisnes + gambar mesin GenQi (dataURL JPEG ≤1024px) untuk prompt ChatGPT
 
 ### Struktur repo data
 ```
@@ -89,6 +89,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 8. Logo rasmi dalam Tetapan (`BIZ.logo`); semua prompt (mingguan, isi page, poster) wajib guna logo rasmi yang dilampir (ChatGPT sebelum ini reka logo "S" sendiri). Fail: index.html, sw.js (fg-v8), CLAUDE.md.
 - 2026-12-11: Versi 7. Butang `Salin prompt 9 post isi page` (`pageFillPrompt`, Kumpulan=PAGE, 3 sehari mula esok); `fixDates` abaikan baris PAGE. Aliran harian: post di page dulu, baru group. Fail: index.html, sw.js (fg-v7), CLAUDE.md.
 - 2026-12-11: Versi 6. `fixDates` guna `p.day` (Isnin–Ahad) jika ada, bukan urutan — kad boleh dibuang tanpa tarikh lari. Fail: index.html, sw.js (fg-v6), CLAUDE.md.
 - 2026-12-11: Versi 5. Buang Web Share (app hang di iPhone) → salin ke clipboard sahaja; gambar mesin dilampir sekali dengan prompt mingguan, prompt poster rujuk chat sama; `fixDates()` betulkan tarikh/hari ikut tarikh Isnin (juga bila tarikh ditukar & semasa buka app). Fail: index.html, sw.js (fg-v5), CLAUDE.md.

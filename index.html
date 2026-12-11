@@ -128,6 +128,9 @@ nav button.on{color:var(--g)}
       <label data-i="machine"></label>
       <img id="mImg" class="thumb" style="display:none" alt="">
       <label class="btn sec full filebtn" style="margin:8px 0 0;color:var(--g)"><span id="mBtnTx"></span><input type="file" id="mFile" accept="image/*"></label>
+      <label data-i="logoLbl"></label>
+      <img id="lImg" class="thumb" style="display:none;max-height:140px" alt="">
+      <label class="btn sec full filebtn" style="margin:8px 0 0;color:var(--g)"><span id="lBtnTx"></span><input type="file" id="lFile" accept="image/*"></label>
       <button class="btn full" id="bBizSave" style="margin-top:8px" data-i="save"></button>
     </div>
     <div class="card">
@@ -146,7 +149,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 7;
+const VERSION = 8;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -165,13 +168,13 @@ sending:(i,n)=>'Menghantar '+i+'/'+n+'…',sentN:n=>n+' post dihantar ke Claude 
 qEmpty:'Tiada post',loading:'Memuatkan…',del:'Padam',delQ:'Padam post ini?',deleted:'Dipadam',
 postedAt:'Dipost',note:'Nota',st:{'Belum':'Belum','Dah post':'Dah post','Gagal':'Gagal'},confirmClear:'Kosongkan semua pratonton?',
 needText:'Teks iklan kosong',
-pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
+pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi + logo (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
 weekStart:'Minggu bermula (Isnin)',s1Btn:'Salin prompt konten untuk ChatGPT',
 pasteH2:'Langkah 2: Tampal jadual dari ChatGPT',
-posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat ChatGPT YANG SAMA (gambar mesin sudah ada di situ). Simpan poster ke Photos, kemudian tekan Pilih poster.',
+posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat ChatGPT YANG SAMA (gambar mesin & logo sudah ada di situ). Simpan poster ke Photos, kemudian tekan Pilih poster.',
 copied:'Prompt disalin ✓ Buka ChatGPT dan tampal.',copyFail:'Gagal salin — cuba tekan sekali lagi',sharedOk:'Prompt dihantar. Jika teks tiada dalam ChatGPT, tampal sahaja (sudah disalin).',
 bizH:'Maklumat bisnes',bizHint:'Digunakan dalam prompt ChatGPT.',machine:'Gambar sebenar mesin GenQi (dilampirkan untuk poster)',
-mAdd:'Pilih gambar mesin',mChg:'Tukar gambar mesin',bizSaved:'Maklumat bisnes disimpan',noMachine:'Letak gambar mesin dalam Tetapan dulu (supaya poster guna mesin sebenar)'},
+logoLbl:'Logo rasmi SIERRA WELLNESS (lampirkan bersama gambar mesin dalam ChatGPT)',lAdd:'Pilih logo',lChg:'Tukar logo',mAdd:'Pilih gambar mesin',mChg:'Tukar gambar mesin',bizSaved:'Maklumat bisnes disimpan',noMachine:'Letak gambar mesin dalam Tetapan dulu (supaya poster guna mesin sebenar)'},
 en:{title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
 pasteH:'Paste content from ChatGPT',pasteHint:'Copy the content table from ChatGPT, paste it here, tap Check. Then add posters and Send to Claude.',
 pastePh:'Paste the table here…',fromClip:'Paste from clipboard',parse:'Check',manual:'+ Add one post manually',
@@ -188,13 +191,13 @@ sending:(i,n)=>'Sending '+i+'/'+n+'…',sentN:n=>n+' post(s) sent to Claude ✓'
 qEmpty:'No posts',loading:'Loading…',del:'Delete',delQ:'Delete this post?',deleted:'Deleted',
 postedAt:'Posted',note:'Note',st:{'Belum':'Pending','Dah post':'Posted','Gagal':'Failed'},confirmClear:'Clear all previews?',
 needText:'Ad text is empty',
-pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo (once) → send. When ChatGPT replies, copy the table and paste it below.',
+pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo + logo (once) → send. When ChatGPT replies, copy the table and paste it below.',
 weekStart:'Week starting (Monday)',s1Btn:'Copy content prompt for ChatGPT',
 pasteH2:'Step 2: Paste the table from ChatGPT',
-posterBtn:'Copy poster prompt',posterHint:'Prompt copied. Paste into the SAME ChatGPT chat (machine photo is already there). Save the poster to Photos, then tap Choose poster.',
+posterBtn:'Copy poster prompt',posterHint:'Prompt copied. Paste into the SAME ChatGPT chat (machine photo & logo are already there). Save the poster to Photos, then tap Choose poster.',
 copied:'Prompt copied ✓ Open ChatGPT and paste.',copyFail:'Copy failed — tap again',sharedOk:'Prompt sent. If the text is missing in ChatGPT, just paste (already copied).',
 bizH:'Business info',bizHint:'Used in the ChatGPT prompts.',machine:'Real GenQi machine photo (attached for posters)',
-mAdd:'Choose machine photo',mChg:'Change machine photo',bizSaved:'Business info saved',noMachine:'Add the machine photo in Settings first (so posters use the real machine)'}
+logoLbl:'Official SIERRA WELLNESS logo (attach with the machine photo in ChatGPT)',lAdd:'Choose logo',lChg:'Change logo',mAdd:'Choose machine photo',mChg:'Change machine photo',bizSaved:'Business info saved',noMachine:'Add the machine photo in Settings first (so posters use the real machine)'}
 };
 let LANG = localStorage.getItem('fg_lang') || 'ms';
 function t(k,...a){const v=(I[LANG][k]!==undefined?I[LANG][k]:I.ms[k]);return typeof v==='function'?v(...a):v}
@@ -403,8 +406,11 @@ function renderBiz(){
   $('#bWa').value=BIZ.wa;$('#bWeb').value=BIZ.web;
   const im=$('#mImg');if(BIZ.img){im.src=BIZ.img;im.style.display='block'}else im.style.display='none';
   $('#mBtnTx').textContent=BIZ.img?t('mChg'):t('mAdd');
+  const li=$('#lImg');if(BIZ.logo){li.src=BIZ.logo;li.style.display='block'}else li.style.display='none';
+  $('#lBtnTx').textContent=BIZ.logo?t('lChg'):t('lAdd');
 }
 function saveBiz(){try{localStorage.setItem('fg_biz',JSON.stringify(BIZ));return true}catch(e){toast(e.message,5000);return false}}
+$('#lFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;BIZ.logo=await toJpeg(f,800,.9);if(saveBiz())toast(t('bizSaved'));renderBiz()};
 $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;BIZ.img=await toJpeg(f,1024,.8);if(saveBiz())toast(t('bizSaved'));renderBiz()};
 $('#bBizSave').onclick=()=>{BIZ.wa=$('#bWa').value.trim();BIZ.web=$('#bWeb').value.trim();if(saveBiz())toast(t('bizSaved'))};
 const webShort=()=>BIZ.web.replace(/^https?:\/\//,'').replace(/\/$/,'');
@@ -413,7 +419,10 @@ const webShort=()=>BIZ.web.replace(/^https?:\/\//,'').replace(/\/$/,'');
 (function(){const d=new Date();const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);$('#wkDate').value=d.toISOString().slice(0,10)})();
 const dmy=iso=>{const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`};
 
-function weeklyPrompt(start){return `Gambar yang aku lampirkan dalam mesej ini = gambar SEBENAR mesin GenQi. Simpan sebagai rujukan untuk SEMUA poster yang aku minta dalam chat ini nanti.\n\nKau copywriter untuk bisnes aku. Buat konten iklan Facebook Group untuk 1 minggu penuh (7 post, Isnin hingga Ahad, setiap hari tanpa cuti).
+function weeklyPrompt(start){return `Aku lampirkan 2 gambar dalam mesej ini:
+(1) LOGO RASMI SIERRA WELLNESS — wajib guna logo ini TEPAT seperti asal dalam SEMUA poster/gambar. Jangan reka, lukis semula, ubah bentuk, warna atau tambah simbol lain (contoh huruf "S" atau logo gunung). Teks jenama di sebelah/bawah logo mesti "SIERRA WELLNESS".
+(2) Gambar SEBENAR mesin GenQi — mesin dalam poster mesti sama rupa.
+Simpan kedua-duanya sebagai rujukan untuk SEMUA poster yang aku minta dalam chat ini.\n\nKau copywriter untuk bisnes aku. Buat konten iklan Facebook Group untuk 1 minggu penuh (7 post, Isnin hingga Ahad, setiap hari tanpa cuti).
 
 BISNES
 - Nama: SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI
@@ -453,6 +462,7 @@ Minggu bermula: ${dmy(start)}`}
 
 function posterPrompt(p){return `Buat SATU poster iklan Facebook untuk post di bawah.
 
+LOGO: guna LOGO RASMI SIERRA WELLNESS yang aku lampirkan awal dalam chat ini — tepat seperti asal, jangan reka logo baru atau ubah bentuknya. Jika logo tiada dalam chat ini, minta aku upload dulu.
 MESIN: guna gambar sebenar mesin GenQi yang aku lampirkan awal dalam chat ini. Mesin dalam poster MESTI sama rupa seperti gambar itu. Jangan reka atau lukis mesin lain. Jika tiada gambar dalam chat ini, minta aku upload dulu.
 
 POST
@@ -480,7 +490,10 @@ function toChatGPT(text,withImg){
   if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast(t('copied'),4500)).catch(()=>toast(t('copyFail'),5000));return}
   toast(ok?t('copied'):t('copyFail'),4500);
 }
-function pageFillPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Gambar yang aku lampirkan = gambar SEBENAR mesin GenQi. Simpan sebagai rujukan untuk poster dalam chat ini.
+function pageFillPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Aku lampirkan 2 gambar dalam mesej ini:
+(1) LOGO RASMI SIERRA WELLNESS — wajib guna logo ini TEPAT seperti asal dalam SEMUA poster/gambar. Jangan reka, lukis semula, ubah bentuk, warna atau tambah simbol lain (contoh huruf "S" atau logo gunung). Teks jenama di sebelah/bawah logo mesti "SIERRA WELLNESS".
+(2) Gambar SEBENAR mesin GenQi — mesin dalam poster mesti sama rupa.
+Simpan kedua-duanya sebagai rujukan untuk SEMUA poster yang aku minta dalam chat ini.
 
 Kau copywriter untuk bisnes aku. Page Facebook aku masih kosong. Buat 9 post ASAS untuk isi page supaya orang yang melawat page rasa yakin.
 
