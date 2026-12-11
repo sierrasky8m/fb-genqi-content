@@ -88,6 +88,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 6. `fixDates` guna `p.day` (Isnin–Ahad) jika ada, bukan urutan — kad boleh dibuang tanpa tarikh lari. Fail: index.html, sw.js (fg-v6), CLAUDE.md.
 - 2026-12-11: Versi 5. Buang Web Share (app hang di iPhone) → salin ke clipboard sahaja; gambar mesin dilampir sekali dengan prompt mingguan, prompt poster rujuk chat sama; `fixDates()` betulkan tarikh/hari ikut tarikh Isnin (juga bila tarikh ditukar & semasa buka app). Fail: index.html, sw.js (fg-v5), CLAUDE.md.
 - 2026-12-11: Versi 4. Semak kini GANTI pratonton lama (bukan tambah) — elak post berganda bila tampal 2 kali. Fail: index.html (bParse), sw.js (fg-v4), CLAUDE.md.
 - 2026-12-11: Versi 3. Jadual 7 hari (tambah Sabtu F, Ahad G; D tanpa Putrajaya/Nilai). Ubah SLOTS & weeklyPrompt. Fail: index.html, sw.js (fg-v3), CLAUDE.md.

@@ -144,7 +144,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 5;
+const VERSION = 6;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -301,7 +301,8 @@ $('#bParse').onclick=()=>{
 };
 // Tarikh & hari diisi ikut urutan dari tarikh Isnin (Langkah 1) — ChatGPT kadang salah tarikh
 function fixDates(rows){const w=$('#wkDate').value;if(!w||rows.length>7)return;const H=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
-  rows.forEach((p,i)=>{const d=new Date(w+'T00:00:00');d.setDate(d.getDate()+i);p.date=dmy(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));p.day=H[i]})}
+  rows.forEach((p,i)=>{let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
+    const d=new Date(w+'T00:00:00');d.setDate(d.getDate()+k);p.date=dmy(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));p.day=H[k]})}
 $('#bManual').onclick=()=>{PV.push(norm({}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
 $('#bClear').onclick=()=>{if(confirm(t('confirmClear'))){PV=[];savePv();renderPv()}};
 function renderPv(){
