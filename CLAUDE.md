@@ -20,6 +20,8 @@ Faizal salin jadual konten iklan dari ChatGPT, tampal dalam app ini di telefon, 
 ```
 posts/<id>.json     # satu post
 posters/<id>.jpg    # poster (JPEG ≤1600px)
+media/<YYYY-MM-DD>-<nota>-<rawak>.<jpg|mp4|mov>   # bank gambar/video GenQi (tab Media)
+leads/              # data app Pelanggan (CRM)
 ```
 `id` = `YYYY-MM-DD-xxxxx` (tarikh post + rawak).
 
@@ -69,6 +71,11 @@ createdAt, postedAt, postedGroups: [nama group], note
 | Ahad | 20:30 | G: Hulu Langat / Broga / Lenggeng | Booking awal minggu depan |
 Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
+## Media (tab `t-media` dalam app Konten)
+- Faizal simpan gambar & video GenQi untuk konten. Fail dalam `fb-genqi-data/media/` (GitHub, bukan phone). Gambar → `toJpeg` 1600px; video ≤25MB (klip pendek) upload terus. Nama fail ikut tarikh + nota slug.
+- Senarai guna Contents API (`gh('media')`), papar melalui blob URL (repo private), lazy load `IntersectionObserver`. Butang Simpan (muat turun) & Padam.
+- Claude: bila buat konten, rujuk `media/` dulu untuk gambar sebenar.
+
 ## App Pelanggan (CRM) — `crm/`
 - URL: https://sierrasky8m.github.io/fb-genqi-content/crm/ (PWA berasingan, manifest sendiri, guna `../sw.js`).
 - RINGKAS (kehendak Faizal): Tambah = tampal nombor + taip nama + pilih sumber (Threads | FB | Referral) → Simpan. JANGAN tambah medan lain tanpa tanya Faizal dulu.
@@ -107,6 +114,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 18. Tab Media (upload gambar/video ≤25MB ke media/, grid, main video, simpan, padam). Fungsi: loadM, renderM, blobUrl, readB64. Fail: index.html, sw.js (fg-v18), CLAUDE.md.
 - 2026-12-11: Versi 17 / CRM v3. Tab Jawapan (library soalan + Salin), 14 jawapan awal dari website. Fail: crm/index.html, sw.js (fg-v17), index.html (VERSION), CLAUDE.md.
 - 2026-12-11: Versi 16 / CRM v2. CRM diringkaskan: tambah (nombor, nama, sumber Threads/FB/Referral) sahaja; template mesej boleh dicipta sendiri (templates.json); buang parser chat, status, sesi, kawasan. Fail: crm/index.html, sw.js (fg-v16), index.html (VERSION), CLAUDE.md.
 - 2026-12-11: Versi 15. App Pelanggan baru `crm/` (index.html, manifest.webmanifest): tampal dari WhatsApp, senarai, hantar reminder/promo giliran wa.me. sw.js (fg-v15) cache crm. Belum: ikon khas CRM.

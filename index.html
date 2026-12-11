@@ -57,6 +57,11 @@ nav button.on{color:var(--g)}
 .plat button{flex:1;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:10px 0;font:inherit;font-size:15px;font-weight:700}
 .plat button.on{background:var(--g);color:#fff}
 body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mitem{background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden;font-size:12px}
+.mitem .mv{width:100%;aspect-ratio:1;object-fit:cover;background:#eef2f0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:28px;border:0}
+.mitem .mn{padding:6px 8px;word-break:break-all;color:var(--mut)}
+.mitem .row{padding:0 6px 6px;gap:6px}.mitem .btn{padding:7px 4px;font-size:12px}
 </style>
 </head>
 <body>
@@ -113,6 +118,23 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
     <div id="qList"></div>
   </section>
 
+  <!-- MEDIA -->
+  <section class="tab" id="t-media">
+    <div class="card">
+      <h2 data-i="mH"></h2>
+      <p class="hint" data-i="mHint"></p>
+      <label data-i="mNote"></label>
+      <input id="mNote" data-ip="mNotePh">
+      <label class="btn full filebtn" style="margin-top:10px;color:#fff">📤 <span data-i="mUp"></span><input type="file" id="mFile" accept="image/*,video/*" multiple></label>
+    </div>
+    <div class="chips" id="mFilter">
+      <button data-f="all" class="on" data-i="fAll"></button>
+      <button data-f="img" data-i="mImg"></button>
+      <button data-f="vid" data-i="mVid"></button>
+    </div>
+    <div class="mgrid" id="mList"></div>
+  </section>
+
   <!-- TETAPAN -->
   <section class="tab" id="t-set">
     <div class="card">
@@ -155,15 +177,16 @@ body.th .fbOnly,body:not(.th) .thOnly{display:none!important}
 <nav>
   <button data-t="paste" class="on" data-i="nPaste"></button>
   <button data-t="queue" data-i="nQueue"></button>
+  <button data-t="media" data-i="nMedia"></button>
   <button data-t="set" data-i="nSet"></button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const VERSION = 17;
+const VERSION = 18;
 // ---------- i18n ----------
 const I = {
-ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
+ms:{nMedia:'Media',mH:'Simpan gambar & video GenQi',mHint:'Disimpan dalam GitHub (repo private), bukan dalam phone. Gambar dikecilkan auto. Video maksimum 25MB (klip pendek).',mNote:'Nota (pilihan, cth: mesin, setup rumah, testimoni)',mNotePh:'cth: setup mesin',mUp:'Pilih gambar / video',mImg:'Gambar',mVid:'Video',mUping:(i,n)=>'Upload '+i+'/'+n+'…',mDone:n=>n+' fail disimpan',mBig:n=>n+' terlalu besar (>25MB) — dilangkau',mEmpty:'Tiada media lagi',mDl:'Simpan',mDel:'Padam',mDelQ:'Padam fail ini?',mPlay:'Main',title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
 pasteH:'Tampal konten dari ChatGPT',pasteHint:'Salin jadual konten dari ChatGPT, tampal di sini, tekan Semak. Lepas itu letak poster dan Hantar ke Claude.',
 pastePh:'Tampal jadual di sini…',fromClip:'Tampal dari clipboard',parse:'Semak',manual:'+ Tambah satu post manual',
 clear:'Kosongkan',sendN:n=>'Hantar '+n+' post ke Claude',
@@ -186,7 +209,7 @@ posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat Ch
 copied:'Prompt disalin ✓ Buka ChatGPT dan tampal.',copyFail:'Gagal salin — cuba tekan sekali lagi',sharedOk:'Prompt dihantar. Jika teks tiada dalam ChatGPT, tampal sahaja (sudah disalin).',
 bizH:'Maklumat bisnes',bizHint:'Digunakan dalam prompt ChatGPT.',machine:'Gambar sebenar mesin GenQi (dilampirkan untuk poster)',
 logoLbl:'Logo rasmi SIERRA WELLNESS (lampirkan bersama gambar mesin dalam ChatGPT)',lAdd:'Pilih logo',lChg:'Tukar logo',mAdd:'Pilih gambar mesin',mChg:'Tukar gambar mesin',bizSaved:'Maklumat bisnes disimpan',noMachine:'Letak gambar mesin dalam Tetapan dulu (supaya poster guna mesin sebenar)'},
-en:{title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
+en:{nMedia:'Media',mH:'Store GenQi photos & videos',mHint:'Stored in GitHub (private repo), not on the phone. Photos are resized automatically. Videos max 25MB (short clips).',mNote:'Note (optional, e.g. machine, home setup, testimonial)',mNotePh:'e.g. machine setup',mUp:'Choose photos / videos',mImg:'Photos',mVid:'Videos',mUping:(i,n)=>'Uploading '+i+'/'+n+'…',mDone:n=>n+' file(s) saved',mBig:n=>n+' too large (>25MB) — skipped',mEmpty:'No media yet',mDl:'Save',mDel:'Delete',mDelQ:'Delete this file?',mPlay:'Play',title:'FB GenQi Content',ver:'Version '+VERSION,nPaste:'Paste',nQueue:'Queue',nSet:'Settings',
 pasteH:'Paste content from ChatGPT',pasteHint:'Copy the content table from ChatGPT, paste it here, tap Check. Then add posters and Send to Claude.',
 pastePh:'Paste the table here…',fromClip:'Paste from clipboard',parse:'Check',manual:'+ Add one post manually',
 clear:'Clear',sendN:n=>'Send '+n+' post(s) to Claude',
@@ -237,6 +260,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+b.dataset.t));
   if(b.dataset.t==='queue'&&!Q.loaded)loadQ();
+  if(b.dataset.t==='media'&&!M.loaded)loadM();
 });
 
 // ---------- settings ----------
@@ -419,6 +443,44 @@ function renderQ(){
     L.appendChild(d);
   });
 }
+// ---------- MEDIA (fb-genqi-data/media/) ----------
+const M={loaded:false,items:[],f:'all',url:{}};
+const isVid=n=>/\.(mp4|mov|m4v|webm|3gp)$/i.test(n);
+async function loadM(){const L=$('#mList');L.innerHTML=`<div class="empty" style="grid-column:1/-1">${t('loading')}</div>`;
+  try{M.items=((await gh('media',{allow404:true}))||[]).filter(f=>f.type==='file').sort((a,b)=>b.name.localeCompare(a.name));M.loaded=true;renderM()}
+  catch(e){L.innerHTML=`<div class="empty" style="grid-column:1/-1">${esc(e.message)}</div>`}}
+async function blobUrl(path){if(!M.url[path])M.url[path]=URL.createObjectURL(await gh(path,{raw:true,blob:true}));return M.url[path]}
+const mObs='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mObs.unobserve(e.target);blobUrl(e.target.dataset.p).then(u=>e.target.src=u).catch(()=>{})}}),{rootMargin:'200px'}):null;
+function renderM(){
+  const L=$('#mList');if(!M.loaded)return;
+  const it=M.items.filter(f=>M.f==='all'||(M.f==='vid')===isVid(f.name));
+  if(!it.length){L.innerHTML=`<div class="empty" style="grid-column:1/-1">${t('mEmpty')}</div>`;return}
+  L.innerHTML='';
+  it.forEach(f=>{const d=document.createElement('div');d.className='mitem';const v=isVid(f.name);
+    d.innerHTML=(v?`<button class="mv" data-play>▶</button>`:`<img class="mv" data-p="${esc(f.path)}" alt="">`)+
+      `<div class="mn">${esc(f.name.replace(/^media\//,''))} · ${(f.size/1048576).toFixed(1)}MB</div><div class="row"><button class="btn sec" data-dl>${t('mDl')}</button><button class="btn red" data-del>${t('mDel')}</button></div>`;
+    const im=d.querySelector('img');if(im){mObs?mObs.observe(im):blobUrl(f.path).then(u=>im.src=u)}
+    const pl=d.querySelector('[data-play]');if(pl)pl.onclick=async()=>{pl.textContent='…';try{const u=await blobUrl(f.path);const vd=document.createElement('video');vd.className='mv';vd.controls=true;vd.playsInline=true;vd.src=u;pl.replaceWith(vd);vd.play()}catch(e){pl.textContent='⚠';toast(e.message,4000)}};
+    d.querySelector('[data-dl]').onclick=async()=>{try{const a=document.createElement('a');a.href=await blobUrl(f.path);a.download=f.name;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message,4000)}};
+    d.querySelector('[data-del]').onclick=async()=>{if(!confirm(t('mDelQ')))return;try{await gh(f.path,{method:'DELETE',body:JSON.stringify({message:'Padam media '+f.name,sha:f.sha})});M.items=M.items.filter(x=>x.path!==f.path);renderM()}catch(e){toast(e.message,5000)}};
+    L.appendChild(d)});
+}
+document.querySelectorAll('#mFilter button').forEach(b=>b.onclick=()=>{M.f=b.dataset.f;document.querySelectorAll('#mFilter button').forEach(x=>x.classList.toggle('on',x===b));renderM()});
+const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+$('#mFile').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(!S.tok)return toast(t('needSet'));
+  const slug=($('#mNote').value||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+  const day=new Date().toISOString().slice(0,10);let ok=0,big=0;
+  for(let i=0;i<fs.length;i++){const f=fs[i];toast(t('mUping',i+1,fs.length),60000);
+    try{let b64,ext;
+      if(f.type.startsWith('video/')||isVid(f.name)){if(f.size>25*1048576){big++;continue}b64=await readB64(f);ext=(f.name.split('.').pop()||'mp4').toLowerCase()}
+      else{b64=(await toJpeg(f,1600,.85)).split(',')[1];ext='jpg'}
+      const path=`media/${day}-${slug?slug+'-':''}${Math.random().toString(36).slice(2,7)}.${ext}`;
+      await gh(path,{method:'PUT',body:JSON.stringify({message:'Media: '+path,content:b64})});ok++}
+    catch(err){toast(err.message,5000)}}
+  toast(t('mDone',ok)+(big?' · '+t('mBig',big):''),4000);$('#mNote').value='';M.loaded=false;loadM();
+};
+
 async function loadImg(path,el){try{if(!Q.imgs[path])Q.imgs[path]=URL.createObjectURL(await gh(path,{raw:true,blob:true}));el.src=Q.imgs[path]}catch(e){el.remove()}}
 
 // ---------- bisnes & prompt ChatGPT ----------
