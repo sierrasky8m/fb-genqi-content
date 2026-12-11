@@ -41,6 +41,7 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Teks prompt sentiasa BM (untuk ChatGPT); UI ikut bahasa.
 
 ## Aliran kerja Claude (bila post)
+0. SETIAP post harian: post di PAGE Terapis Faizal dahulu (sebagai Page), kemudian ke group kumpulan slot. Post dengan `group` mengandungi "PAGE" = post di page sahaja (isi page, 3 sehari ikut slot 9:00/13:00/20:30).
 1. Baca `posts/` dalam `fb-genqi-data`; ambil `status: "Belum"` yang tarikh/slotnya sampai.
 2. Jika ada `poster`, muat turun ke folder kerja (≤3.8 MB) dan upload ke FB melalui `file_upload`.
 3. Post ke group ikut kumpulan slot (A–G), ubah sikit ayat setiap group, jarak 5–10 minit, ≤10 group sesi.
@@ -88,6 +89,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-11: Versi 7. Butang `Salin prompt 9 post isi page` (`pageFillPrompt`, Kumpulan=PAGE, 3 sehari mula esok); `fixDates` abaikan baris PAGE. Aliran harian: post di page dulu, baru group. Fail: index.html, sw.js (fg-v7), CLAUDE.md.
 - 2026-12-11: Versi 6. `fixDates` guna `p.day` (Isnin–Ahad) jika ada, bukan urutan — kad boleh dibuang tanpa tarikh lari. Fail: index.html, sw.js (fg-v6), CLAUDE.md.
 - 2026-12-11: Versi 5. Buang Web Share (app hang di iPhone) → salin ke clipboard sahaja; gambar mesin dilampir sekali dengan prompt mingguan, prompt poster rujuk chat sama; `fixDates()` betulkan tarikh/hari ikut tarikh Isnin (juga bila tarikh ditukar & semasa buka app). Fail: index.html, sw.js (fg-v5), CLAUDE.md.
 - 2026-12-11: Versi 4. Semak kini GANTI pratonton lama (bukan tambah) — elak post berganda bila tampal 2 kali. Fail: index.html (bParse), sw.js (fg-v4), CLAUDE.md.

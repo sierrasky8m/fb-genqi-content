@@ -70,6 +70,8 @@ nav button.on{color:var(--g)}
       <label data-i="weekStart"></label>
       <input id="wkDate" type="date">
       <button class="btn full" id="bWeek" style="margin-top:10px" data-i="s1Btn"></button>
+      <button class="btn sec full" id="bPageFill" style="margin-top:8px" data-i="pfBtn"></button>
+      <p class="hint" style="font-size:12px;margin:6px 0 0" data-i="pfHint"></p>
     </div>
     <div class="card">
       <h2 data-i="pasteH2"></h2>
@@ -144,7 +146,7 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 6;
+const VERSION = 7;
 // ---------- i18n ----------
 const I = {
 ms:{title:'Konten FB GenQi',ver:'Versi '+VERSION,nPaste:'Tampal',nQueue:'Senarai',nSet:'Tetapan',
@@ -163,7 +165,7 @@ sending:(i,n)=>'Menghantar '+i+'/'+n+'…',sentN:n=>n+' post dihantar ke Claude 
 qEmpty:'Tiada post',loading:'Memuatkan…',del:'Padam',delQ:'Padam post ini?',deleted:'Dipadam',
 postedAt:'Dipost',note:'Nota',st:{'Belum':'Belum','Dah post':'Dah post','Gagal':'Gagal'},confirmClear:'Kosongkan semua pratonton?',
 needText:'Teks iklan kosong',
-s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
+pfBtn:'Salin prompt 9 post isi page (sekali sahaja)',pfHint:'Untuk isi page Facebook supaya tak kosong. Claude post 3 sehari di page sahaja.',s1H:'Langkah 1: Minta konten dari ChatGPT',s1Hint:'Tekan butang (prompt disalin). Buka ChatGPT → chat BARU → tampal → lampirkan gambar mesin GenQi (sekali sahaja) → hantar. Lepas ChatGPT jawab, salin jadual dan tampal di bawah.',
 weekStart:'Minggu bermula (Isnin)',s1Btn:'Salin prompt konten untuk ChatGPT',
 pasteH2:'Langkah 2: Tampal jadual dari ChatGPT',
 posterBtn:'Salin prompt poster',posterHint:'Prompt disalin. Tampal dalam chat ChatGPT YANG SAMA (gambar mesin sudah ada di situ). Simpan poster ke Photos, kemudian tekan Pilih poster.',
@@ -186,7 +188,7 @@ sending:(i,n)=>'Sending '+i+'/'+n+'…',sentN:n=>n+' post(s) sent to Claude ✓'
 qEmpty:'No posts',loading:'Loading…',del:'Delete',delQ:'Delete this post?',deleted:'Deleted',
 postedAt:'Posted',note:'Note',st:{'Belum':'Pending','Dah post':'Posted','Gagal':'Failed'},confirmClear:'Clear all previews?',
 needText:'Ad text is empty',
-s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo (once) → send. When ChatGPT replies, copy the table and paste it below.',
+pfBtn:'Copy 9-post page starter prompt (one time)',pfHint:'Fills the Facebook Page so it is not empty. Claude posts 3 a day on the Page only.',s1H:'Step 1: Ask ChatGPT for content',s1Hint:'Tap the button (prompt copied). Open ChatGPT → NEW chat → paste → attach the GenQi machine photo (once) → send. When ChatGPT replies, copy the table and paste it below.',
 weekStart:'Week starting (Monday)',s1Btn:'Copy content prompt for ChatGPT',
 pasteH2:'Step 2: Paste the table from ChatGPT',
 posterBtn:'Copy poster prompt',posterHint:'Prompt copied. Paste into the SAME ChatGPT chat (machine photo is already there). Save the poster to Photos, then tap Choose poster.',
@@ -301,7 +303,7 @@ $('#bParse').onclick=()=>{
 };
 // Tarikh & hari diisi ikut urutan dari tarikh Isnin (Langkah 1) — ChatGPT kadang salah tarikh
 function fixDates(rows){const w=$('#wkDate').value;if(!w||rows.length>7)return;const H=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
-  rows.forEach((p,i)=>{let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
+  rows.forEach((p,i)=>{if(/page/i.test(p.group))return;let k=H.indexOf(p.day);if(k<0)k=i; // ikut hari jika sudah diketahui (kad boleh dibuang)
     const d=new Date(w+'T00:00:00');d.setDate(d.getDate()+k);p.date=dmy(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));p.day=H[k]})}
 $('#bManual').onclick=()=>{PV.push(norm({}));savePv();renderPv();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
 $('#bClear').onclick=()=>{if(confirm(t('confirmClear'))){PV=[];savePv();renderPv()}};
@@ -478,6 +480,42 @@ function toChatGPT(text,withImg){
   if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast(t('copied'),4500)).catch(()=>toast(t('copyFail'),5000));return}
   toast(ok?t('copied'):t('copyFail'),4500);
 }
+function pageFillPrompt(){const d=new Date();d.setDate(d.getDate()+1);const st=dmy(d.toISOString().slice(0,10));return `Gambar yang aku lampirkan = gambar SEBENAR mesin GenQi. Simpan sebagai rujukan untuk poster dalam chat ini.
+
+Kau copywriter untuk bisnes aku. Page Facebook aku masih kosong. Buat 9 post ASAS untuk isi page supaya orang yang melawat page rasa yakin.
+
+BISNES
+- SIERRA WELLNESS (servis GenQi Massage) — terapi & urutan khusus LELAKI, home-to-home
+- Kawasan: Semenyih, Kajang, Bangi, Beranang, Nilai, Mantin, Putrajaya, Balakong & sekitar (20 km dari Eco Majestic, Semenyih)
+- Terapis: Faizal (FB: Terapis Faizal)
+- WhatsApp: ${BIZ.wa} | Website: ${BIZ.web}
+- JANGAN sebut harga.
+
+9 POST (ikut susunan ini)
+1. Pengenalan SIERRA WELLNESS (akan dipin di atas)
+2. Profil terapis — Faizal (tulis [LETAK GAMBAR SEBENAR FAIZAL] dalam Idea Poster)
+3. Apa itu mesin GenQi & bagaimana ia berfungsi
+4. Cara booking 4 langkah
+5. Kawasan servis (senarai kawasan)
+6. Apa yang terapis bawa ke rumah anda (persediaan, kebersihan)
+7. FAQ: berapa lama sesi, privasi, sesuai untuk siapa
+8. Testimoni — tulis [TESTIMONI SEBENAR DIPERLUKAN], jangan reka
+9. Skrip Reel 15–30 saat: setup mesin GenQi di rumah pelanggan (tulis skrip babak demi babak dalam Teks Iklan)
+
+GAYA
+- Bahasa Melayu santai, macam orang tempatan tulis sendiri, bukan bunyi AI
+- 60–150 patah perkataan, 2–5 emoji
+- Jangan dakwa "sembuh/rawat penyakit" — guna "bantu legakan", "rasa segar"
+
+FORMAT JAWAPAN (WAJIB)
+SATU jadual dalam SATU code block, lajur tepat:
+| Tarikh | Slot Masa | Kumpulan | Jenis Konten | Teks Iklan | Idea Poster | Hashtag |
+- Kumpulan: tulis PAGE untuk semua baris
+- Tarikh: mula ${st}, 3 post sehari (DD/MM/YYYY)
+- Slot Masa: 9:00 pg, 1:00 ptg, 8:30 mlm
+- Dalam Teks Iklan guna <br> untuk baris baru
+- Jangan tulis apa-apa lain di luar code block. JANGAN buat poster sekarang.`}
+$('#bPageFill').onclick=()=>toChatGPT(pageFillPrompt(),false);
 $('#bWeek').onclick=()=>toChatGPT(weeklyPrompt($('#wkDate').value||new Date().toISOString().slice(0,10)),false);
 
 // ---------- init ----------
