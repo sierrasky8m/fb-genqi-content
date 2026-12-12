@@ -50,6 +50,9 @@ nav button.on{color:var(--o)}
 .slot .bd{flex:1;min-width:0}
 .slot .pv{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .slot.empty{border-style:dashed}
+.prod{display:inline-block;font-size:12px;font-weight:600;color:var(--o);margin-top:3px}
+.pi{border-bottom:1px solid var(--bd);padding:8px 0;display:flex;gap:8px;align-items:flex-start}.pi:last-child{border:0}.pi .bd{flex:1;min-width:0}.pi small{color:var(--mut);font-size:12px;display:block;word-break:break-all}
+.pr{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;margin-bottom:6px}.pr b{font-size:13px}.pr select{padding:6px;font-size:13px}.pday{font-weight:700;font-size:13px;margin:10px 0 4px}
 .kind{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
 .kind.A{background:#fde3dc;color:var(--o)}.kind.O{background:#e3eefc;color:var(--blu)}
 .st{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:4px;background:#eee;color:var(--mut)}
@@ -89,6 +92,24 @@ a{color:var(--o)}
   </section>
 
   <!-- TETAPAN -->
+  <!-- PRODUK -->
+  <section class="tab" id="t-prod">
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><h2 style="margin:0" data-i="prodH"></h2><button class="btn sec sm" id="bNewProd" style="flex:none" data-i="newProd"></button></div>
+      <p class="hint" data-i="prodHint"></p>
+      <div id="prodEdit"></div>
+      <input id="pq" data-ip="prodSearch" style="margin-bottom:8px">
+      <div id="prodList"></div>
+    </div>
+    <div class="card">
+      <div class="wk"><button class="btn sec sm" id="pPrev">‹</button><b id="pLbl"></b><button class="btn sec sm" id="pNext">›</button></div>
+      <h2 data-i="planH"></h2>
+      <p class="hint" data-i="planHint"></p>
+      <div id="plan"></div>
+      <button class="btn sec full" id="bCopyPlan" style="margin-top:10px" data-i="copyPlan"></button>
+    </div>
+  </section>
+
   <section class="tab" id="t-set">
     <div class="card">
       <h2 data-i="slotH"></h2>
@@ -113,19 +134,20 @@ a{color:var(--o)}
 
 <nav>
   <button data-t="week" class="on" data-i="nWeek"></button>
+  <button data-t="prod" data-i="nProd"></button>
   <button data-t="set" data-i="nSet"></button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const VERSION = 3;
+const VERSION = 4;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',
+ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',planHint:'Pilih produk untuk setiap slot Affiliate (4 sehari, 28 seminggu). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
 days:['Isn','Sel','Rab','Kha','Jum','Sab','Aha'],daysL:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
 A:'Affiliate',O:'Organik',empty:'Kosong — tekan untuk isi',Belum:'Menunggu',Dah:'Dah post',Gagal:'Gagal',
 sumN:(f,n)=>f+'/'+n+' terisi',sumP:n=>n+' dah post',sumF:n=>n+' gagal',
@@ -141,7 +163,7 @@ postedAt:'Dipost',link:'Buka post',note:'Nota',
 slotH:'Slot harian',slotHint:'Waktu Malaysia. 8:30 & 10:50 malam dianjak supaya jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Satu hari: 4 Affiliate + 6 Organik.',
 ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Guna tetingkap Chrome khas Setup Padu sahaja, buka threads.com dan pastikan profil ialah <b>@setuppadu</b>. Bukan Setup Padu = tak post.<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Kembali ke tetingkap Chrome <b>Sierra Wellness</b> (Sierra Wellness tak terusik).<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
-en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',
+en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',planHint:'Pick a product for each Affiliate slot (4 a day, 28 a week). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 A:'Affiliate',O:'Organic',empty:'Empty — tap to fill',Belum:'Queued',Dah:'Posted',Gagal:'Failed',
 sumN:(f,n)=>f+'/'+n+' filled',sumP:n=>n+' posted',sumF:n=>n+' failed',
@@ -264,7 +286,7 @@ function renderWeek(){
   $('#daySum').innerHTML=`<span>${t('daysL')[DAY]} ${dmy(d)}</span><span>${t('sumN',v.length,10)}</span><span>${t('sumP',v.filter(x=>x.status==='Dah post').length)}</span>`+(v.some(x=>x.status==='Gagal')?`<span style="color:var(--red)">${t('sumF',v.filter(x=>x.status==='Gagal').length)}</span>`:'');
   $('#slots').innerHTML=SLOTS.map(s=>{const x=sl[s.t];
     return `<div class="slot ${x?'':'empty'}" data-t="${s.t}"><div class="tm">${s.t}</div><div class="bd"><span class="kind ${s.k}">${t(s.k)}</span>${stBadge(x)}
-      <div class="pv">${x?esc((x.parts[0]||'').split('\n')[0]):t('empty')}</div></div></div>`}).join('');
+      <div class="pv">${x?esc((x.parts[0]||'').split('\n')[0]):t('empty')}</div>${s.k==='A'&&prodOf(d,s.t)?`<div class="prod">🛍 ${esc(prodOf(d,s.t).name)}</div>`:''}</div></div>`}).join('');
   document.querySelectorAll('#slots .slot').forEach(e=>e.onclick=()=>openEd(d,e.dataset.t));
 }
 $('#wPrev').onclick=()=>{WK=addD(WK,-7);renderWeek();loadWeek()};
@@ -295,10 +317,75 @@ function openEd(d,tm){
 function closeEd(){$('#ed').classList.remove('on')}
 $('#ed').onclick=e=>{if(e.target.id==='ed')closeEd()};
 
+// ---------- produk & rancangan ----------
+// shopee/products.json = [{id,name,link,cat,com,note,createdAt,updatedAt}]
+// shopee/plan.json = {"YYYY-MM-DD":{"HH:MM":productId}}  (slot Affiliate sahaja)
+const PF='shopee/products.json',PLF='shopee/plan.json';
+const P={data:JSON.parse(localStorage.getItem('sp_prod')||'[]'),sha:null},PL={data:JSON.parse(localStorage.getItem('sp_plan')||'{}'),sha:null};
+let PWK=WK,PED=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function prodOf(d,tm){const id=(PL.data[d]||{})[tm];return id?P.data.find(p=>p.id===id):null}
+async function loadProd(){
+  try{for(const [o,f,k] of [[P,PF,'sp_prod'],[PL,PLF,'sp_plan']]){const r=await gh(f,{allow404:true});if(r){o.data=JSON.parse(b64d(r.content));o.sha=r.sha}localStorage.setItem(k,JSON.stringify(o.data))}
+    renderProd();renderPlan();renderWeek()}catch(e){toast(t('err')+e.message,4000)}
+}
+let q1=Promise.resolve();
+function saveJ(o,f,k,msg,merge){ // konflik → muat semula & gabung
+  localStorage.setItem(k,JSON.stringify(o.data));
+  q1=q1.then(async()=>{for(let n=0;n<3;n++){
+    try{const r=await gh(f,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(JSON.stringify(o.data,null,1)),...(o.sha?{sha:o.sha}:{})})});o.sha=r.content.sha;return}
+    catch(e){if(!/^409|^422/.test(e.message)||n===2)throw e;const r=await gh(f,{allow404:true});o.sha=r?r.sha:null;if(r)o.data=merge(JSON.parse(b64d(r.content)),o.data)}}
+  }).catch(e=>toast(t('err')+e.message,5000));return q1;
+}
+const mergeP=(R,L)=>{const m=new Map(R.map(x=>[x.id,x]));L.forEach(x=>{const o=m.get(x.id);if(!o||(x.updatedAt||'')>=(o.updatedAt||''))m.set(x.id,x)});return [...m.values()].filter(x=>!x.deleted)};
+const mergePL=(R,L)=>Object.assign({},R,L);
+const saveP=m=>saveJ(P,PF,'sp_prod',m,mergeP),savePL=m=>saveJ(PL,PLF,'sp_plan',m,mergePL);
+function usedCount(id){let n=0;for(const d in PL.data)for(const tm in PL.data[d])if(PL.data[d][tm]===id)n++;return n}
+function renderProd(){
+  const q=($('#pq').value||'').toLowerCase(),L=P.data.filter(p=>!q||(p.name+' '+(p.cat||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#prodList').innerHTML=L.length?L.map(p=>`<div class="pi"><div class="bd"><b>${esc(p.name)}</b>${p.cat?` <span class="kind O">${esc(p.cat)}</span>`:''}${p.com?` <span class="kind A">${esc(p.com)}%</span>`:''}
+    ${p.link?`<small><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}<small>${t('usedN',usedCount(p.id))}</small></div>
+    <button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
+  document.querySelectorAll('#prodList [data-e]').forEach(b=>b.onclick=()=>{PED=b.dataset.e;renderPE()});
+}
+function renderPE(){
+  if(PED===null){$('#prodEdit').innerHTML='';return}
+  const p=P.data.find(x=>x.id===PED)||{};
+  $('#prodEdit').innerHTML=`<div class="card" style="background:#fffaf8"><label>${t('pName')}</label><input id="eN" value="${esc(p.name||'')}">
+    <label>${t('pLink')}</label><input id="eL" inputmode="url" value="${esc(p.link||'')}">
+    <div class="row"><div><label>${t('pCat')}</label><input id="eC" value="${esc(p.cat||'')}"></div><div><label>${t('pCom')}</label><input id="eM" inputmode="decimal" value="${esc(p.com||'')}"></div></div>
+    <label>${t('pNote')}</label><textarea id="eT" style="min-height:60px">${esc(p.note||'')}</textarea>
+    <div class="row" style="margin-top:10px">${p.id?`<button class="btn red" id="ePD">${t('del')}</button>`:''}<button class="btn sec" id="ePX">${t('cancel')}</button><button class="btn" id="ePS">${t('save')}</button></div></div>`;
+  $('#ePX').onclick=()=>{PED=null;renderPE()};
+  $('#ePS').onclick=()=>{const name=$('#eN').value.trim();if(!name)return toast(t('needName'));
+    const v={id:p.id||uid(),name,link:$('#eL').value.trim(),cat:$('#eC').value.trim(),com:$('#eM').value.trim(),note:$('#eT').value.trim(),createdAt:p.createdAt||now(),updatedAt:now()};
+    const i=P.data.findIndex(x=>x.id===v.id);if(i<0)P.data.push(v);else P.data[i]=v;
+    saveP('Shopee: produk '+name).then(()=>toast(t('saved')));PED=null;renderPE();renderProd();renderPlan()};
+  if(p.id)$('#ePD').onclick=()=>{if(!confirm(t('prodDelQ')))return;P.data=P.data.filter(x=>x.id!==p.id);
+    let ch=false;for(const d in PL.data)for(const tm in PL.data[d])if(PL.data[d][tm]===p.id){delete PL.data[d][tm];ch=true}
+    saveP('Shopee: padam produk');if(ch)savePL('Shopee: rancangan (produk dipadam)');PED=null;renderPE();renderProd();renderPlan();renderWeek()};
+}
+const AS=()=>SLOTS.filter(s=>s.k==='A');
+function renderPlan(){
+  $('#pLbl').textContent=dmy(PWK)+' – '+dmy(addD(PWK,6));
+  const opts=sel=>`<option value="">${t('none0')}</option>`+[...P.data].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+  let f=0;
+  $('#plan').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(PWK,i);return `<div class="pday">${t('daysL')[i]} ${dmy(d)}</div>`+AS().map(s=>{const v=(PL.data[d]||{})[s.t]||'';if(v)f++;
+    return `<div class="pr"><b>${s.t}</b><select data-d="${d}" data-t="${s.t}">${opts(v)}</select></div>`}).join('')}).join('')+`<p class="hint">${t('planN',f,AS().length*7)}</p>`;
+  document.querySelectorAll('#plan select').forEach(e=>e.onchange=()=>{const d=e.dataset.d;PL.data[d]=PL.data[d]||{};if(e.value)PL.data[d][e.dataset.t]=e.value;else delete PL.data[d][e.dataset.t];
+    savePL('Shopee: rancangan '+d+' '+e.dataset.t);renderPlan();renderProd();renderWeek()});
+}
+$('#pq').oninput=renderProd;
+$('#bNewProd').onclick=()=>{PED='';renderPE();$('#eN').focus()};
+$('#pPrev').onclick=()=>{PWK=addD(PWK,-7);renderPlan()};
+$('#pNext').onclick=()=>{PWK=addD(PWK,7);renderPlan()};
+$('#bCopyPlan').onclick=()=>{if(!confirm(t('copyQ')))return;for(let i=0;i<7;i++){const src=PL.data[addD(PWK,i-7)];const d=addD(PWK,i);if(src&&Object.keys(src).length)PL.data[d]={...src};else delete PL.data[d]}
+  savePL('Shopee: salin rancangan ke '+PWK);renderPlan();renderProd();renderWeek()};
+
 // ---------- tetapan ----------
 $('#sTok').value=S.tok;$('#sOwn').value=S.own;$('#sRepo').value=S.repo;
-$('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));loadWeek()};
-$('#bReload').onclick=()=>loadWeek();
+$('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));loadWeek();loadProd()};
+$('#bReload').onclick=()=>{loadWeek();loadProd()};
 function renderSet(){$('#slotTbl').innerHTML=SLOTS.map((s,i)=>`<tr><td>${i+1}</td><td><b>${s.t}</b></td><td><span class="kind ${s.k}">${t(s.k)}</span></td></tr>`).join('');$('#rules').innerHTML=t('rules')}
 
 // ---------- umum ----------
@@ -307,16 +394,16 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  renderWeek();renderSet();
+  renderWeek();renderSet();renderProd();renderPE();renderPlan();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+b.dataset.t));
-  if(b.dataset.t==='week')renderWeek();
+  if(b.dataset.t==='week')renderWeek();if(b.dataset.t==='prod'){PWK=WK;renderPlan();renderProd()}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
-applyLang();loadWeek();
+applyLang();loadWeek();loadProd();
 </script>
 </body>
 </html>
