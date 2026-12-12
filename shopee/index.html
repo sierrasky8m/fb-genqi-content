@@ -95,7 +95,7 @@ a{color:var(--o)}
   <!-- PRODUK -->
   <section class="tab" id="t-prod">
     <div class="card">
-      <div class="row" style="margin-bottom:6px"><h2 style="margin:0" data-i="prodH"></h2><button class="btn sec sm" id="bNewProd" style="flex:none" data-i="newProd"></button></div>
+      <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="prodH"></h2><button class="btn sec sm" id="bNewProd" style="flex:none" data-i="newProd"></button></div>
       <p class="hint" data-i="prodHint"></p>
       <div id="prodEdit"></div>
       <input id="pq" data-ip="prodSearch" style="margin-bottom:8px">
@@ -140,7 +140,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 5;
+const VERSION = 6;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
@@ -348,6 +348,7 @@ function copyTxt(v){ // salin segerak (iOS PWA): textarea + execCommand, kemudia
 function usedCount(id){let n=0;for(const d in PL.data)for(const tm in PL.data[d])if(PL.data[d][tm]===id)n++;return n}
 function renderProd(){
   const q=($('#pq').value||'').toLowerCase(),L=P.data.filter(p=>!q||(p.name+' '+(p.cat||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#prodH').textContent=t('prodH')+' ('+P.data.length+')';
   $('#prodList').innerHTML=L.length?L.map(p=>`<div class="pi"><div class="bd"><b>${esc(p.name)}</b>${p.cat?` <span class="kind O">${esc(p.cat)}</span>`:''}${p.com?` <span class="kind A">${esc(p.com)}%</span>`:''}
     ${p.link?`<small><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}<small>${t('usedN',usedCount(p.id))}</small></div>
     <button class="btn sm" data-c="${p.id}" style="flex:none">${t('copy')}</button><button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
