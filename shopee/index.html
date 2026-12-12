@@ -140,14 +140,14 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 4;
+const VERSION = 5;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',planHint:'Pilih produk untuk setiap slot Affiliate (4 sehari, 28 seminggu). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
+ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',copy:'Salin',copiedL:'Link disalin — tampal di ViralKaya',copiedN:'Tiada link — nama produk disalin',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',planHint:'Pilih produk untuk setiap slot Affiliate (4 sehari, 28 seminggu). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
 days:['Isn','Sel','Rab','Kha','Jum','Sab','Aha'],daysL:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
 A:'Affiliate',O:'Organik',empty:'Kosong — tekan untuk isi',Belum:'Menunggu',Dah:'Dah post',Gagal:'Gagal',
 sumN:(f,n)=>f+'/'+n+' terisi',sumP:n=>n+' dah post',sumF:n=>n+' gagal',
@@ -163,7 +163,7 @@ postedAt:'Dipost',link:'Buka post',note:'Nota',
 slotH:'Slot harian',slotHint:'Waktu Malaysia. 8:30 & 10:50 malam dianjak supaya jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Satu hari: 4 Affiliate + 6 Organik.',
 ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Guna tetingkap Chrome khas Setup Padu sahaja, buka threads.com dan pastikan profil ialah <b>@setuppadu</b>. Bukan Setup Padu = tak post.<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Kembali ke tetingkap Chrome <b>Sierra Wellness</b> (Sierra Wellness tak terusik).<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
-en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',planHint:'Pick a product for each Affiliate slot (4 a day, 28 a week). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
+en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',copy:'Copy',copiedL:'Link copied — paste it in ViralKaya',copiedN:'No link — product name copied',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',planHint:'Pick a product for each Affiliate slot (4 a day, 28 a week). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 A:'Affiliate',O:'Organic',empty:'Empty — tap to fill',Belum:'Queued',Dah:'Posted',Gagal:'Failed',
 sumN:(f,n)=>f+'/'+n+' filled',sumP:n=>n+' posted',sumF:n=>n+' failed',
@@ -340,13 +340,19 @@ function saveJ(o,f,k,msg,merge){ // konflik → muat semula & gabung
 const mergeP=(R,L)=>{const m=new Map(R.map(x=>[x.id,x]));L.forEach(x=>{const o=m.get(x.id);if(!o||(x.updatedAt||'')>=(o.updatedAt||''))m.set(x.id,x)});return [...m.values()].filter(x=>!x.deleted)};
 const mergePL=(R,L)=>Object.assign({},R,L);
 const saveP=m=>saveJ(P,PF,'sp_prod',m,mergeP),savePL=m=>saveJ(PL,PLF,'sp_plan',m,mergePL);
+function copyTxt(v){ // salin segerak (iOS PWA): textarea + execCommand, kemudian clipboard API
+  const ta=document.createElement('textarea');ta.value=v;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);
+  ta.select();ta.setSelectionRange(0,v.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(v).catch(()=>{});
+}
 function usedCount(id){let n=0;for(const d in PL.data)for(const tm in PL.data[d])if(PL.data[d][tm]===id)n++;return n}
 function renderProd(){
   const q=($('#pq').value||'').toLowerCase(),L=P.data.filter(p=>!q||(p.name+' '+(p.cat||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
   $('#prodList').innerHTML=L.length?L.map(p=>`<div class="pi"><div class="bd"><b>${esc(p.name)}</b>${p.cat?` <span class="kind O">${esc(p.cat)}</span>`:''}${p.com?` <span class="kind A">${esc(p.com)}%</span>`:''}
     ${p.link?`<small><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}<small>${t('usedN',usedCount(p.id))}</small></div>
-    <button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
+    <button class="btn sm" data-c="${p.id}" style="flex:none">${t('copy')}</button><button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
   document.querySelectorAll('#prodList [data-e]').forEach(b=>b.onclick=()=>{PED=b.dataset.e;renderPE()});
+  document.querySelectorAll('#prodList [data-c]').forEach(b=>b.onclick=()=>{const p=P.data.find(x=>x.id===b.dataset.c);copyTxt(p.link||p.name);toast(p.link?t('copiedL'):t('copiedN'))});
 }
 function renderPE(){
   if(PED===null){$('#prodEdit').innerHTML='';return}
