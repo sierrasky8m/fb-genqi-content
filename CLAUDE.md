@@ -127,6 +127,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 36 / Shopee v10. Butang ⟳ Refresh di header sebelah BM/EN (update service worker + reload: versi app & data terkini). Fail: shopee/index.html, sw.js (fg-v36), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 35 / Shopee v9. Butang Salin dipindah dari senarai produk ke sebelah setiap slot dalam rancangan mingguan (aliran Faizal: pilih produk → Salin → ViralKaya). Fail: shopee/index.html, sw.js (fg-v35), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 34 / Shopee v8. Borang Ubah/+ Produk kini dalam bottom sheet (`#ed`, sama dengan editor slot) — skrol tak cukup untuk produk di bawah senarai. Fail: shopee/index.html, sw.js (fg-v34), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 33 / Shopee v7. Baiki: tekan Ubah/+ Produk kini skrol ke borang edit (dulu borang keluar di atas senarai, luar skrin). Fail: shopee/index.html, sw.js (fg-v33), index.html (VERSION), CLAUDE.md.

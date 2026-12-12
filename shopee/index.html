@@ -15,6 +15,8 @@ body{margin:0;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;b
 header{position:sticky;top:0;z-index:5;background:var(--o);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
 header h1{font-size:17px;margin:0;flex:1}
 header small{opacity:.75;font-size:11px;display:block;font-weight:400}
+.ref{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;width:34px;height:30px;font-size:18px;line-height:1;padding:0}
+.ref.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:8px;overflow:hidden}
 .lang button{background:none;border:0;color:#fff;padding:5px 9px;font-size:12px;font-weight:600}
 .lang button.on{background:#fff;color:var(--o)}
@@ -79,6 +81,7 @@ a{color:var(--o)}
 <body>
 <header>
   <h1><span data-i="title"></span><small id="ver"></small></h1>
+  <button id="bRef" class="ref" aria-label="Refresh">⟳</button>
   <div class="lang"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
 </header>
 
@@ -139,7 +142,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 9;
+const VERSION = 10;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
@@ -411,6 +414,11 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.t==='week')renderWeek();if(b.dataset.t==='prod'){PWK=WK;renderPlan();renderProd()}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+$('#bRef').onclick=async()=>{ // ambil versi app terkini + data terkini
+  $('#bRef').classList.add('spin');
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration('../');if(r)await r.update()}catch(e){}
+  location.reload();
+};
 applyLang();loadWeek();loadProd();
 </script>
 </body>
