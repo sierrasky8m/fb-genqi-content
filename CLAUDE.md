@@ -81,6 +81,7 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 - URL: https://sierrasky8m.github.io/fb-genqi-content/crm/ (PWA berasingan, manifest sendiri, guna `../sw.js`).
 - RINGKAS (kehendak Faizal): Tambah = tampal nombor + taip nama + pilih sumber (Threads | FB | Referral) → Simpan. JANGAN tambah medan lain tanpa tanya Faizal dulu.
 - Data: `fb-genqi-data/leads/leads.json` `[{id,name,phone(60…),source,createdAt,updatedAt,sent:[{t,at}]}]`; template `leads/templates.json` `[{id,name,text,updatedAt}]` (Faizal cipta/ubah/padam sendiri; `{nama}` diganti). Token sama (`fg_set`). Cache `crm_cache`, `crm_tpls`.
+- Kawasan: medan `area` (dropdown di Tambah & Ubah, papar 📍). Pilihan `leads/areas.json` `[{id,name}]` (cache `crm_area`, lalai `R0`), diurus di Tetapan. Tapis di Senarai (`LA`) & Hantar (`SA`).
 - Last conversation: medan `conv` pada pelanggan (dropdown di Tambah & Ubah, papar 💬). Pilihan dalam `leads/options.json` `[{id,name}]` (cache `crm_conv`, lalai `C0`), diurus di Tetapan. Hantar boleh tapis ikut `conv` (`SC`).
 - Jawapan (tab `t-ans`): library soalan lazim `leads/answers.json` `[{id,q,a,updatedAt}]` (cache `crm_ans`, lalai `A0` dari website). Cari, Salin (copy ke clipboard untuk tampal dalam WhatsApp), Faizal tambah/ubah/padam sendiri.
 - Hantar: pilih template → tapis sumber → tanda pelanggan (lalai semua; `EXC` = dinyahtanda) → mod giliran `wa.me/<no>?text=` satu per satu (bukan blast — elak ban).
@@ -116,6 +117,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 26 / CRM v5. Medan Kawasan (dropdown, pilihan di Tetapan, tapis di Senarai & Hantar). Fail: crm/index.html, sw.js (fg-v26), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 25 / CRM v4. Baiki: ubah dalam Senarai kini kemas kini "Baru ditambah" & Hantar. Tambah medan Last conversation (dropdown, pilihan di Tetapan, tapis di Hantar). Fail: crm/index.html, sw.js (fg-v25), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 24. Connector Drive ditukar ke faizalanuarprimus@gmail.com; folder Video FB baru dicipta di situ (folder lama di HR Partner dibuang ke Trash). Fail: index.html, sw.js (fg-v24), CLAUDE.md.
 - 2026-12-12: Versi 23. Folder video Drive dinamakan "Video FB" & dikongsi (editor) ke faizalanuarprimus@gmail.com; teks app dikemas kini. Fail: index.html, sw.js (fg-v23), CLAUDE.md.

@@ -79,6 +79,8 @@ nav button.on{color:var(--g)}
       <input id="aName" autocomplete="off">
       <label data-i="source"></label>
       <div class="src" id="aSrc"></div>
+      <label data-i="area"></label>
+      <select id="aArea"></select>
       <label data-i="lastConv"></label>
       <select id="aConv"></select>
       <button class="btn full big" id="bAdd" style="margin-top:14px" data-i="save"></button>
@@ -91,6 +93,7 @@ nav button.on{color:var(--g)}
   <section class="tab" id="t-list">
     <input id="q" data-ip="searchPh" style="margin-bottom:10px">
     <div class="chips" id="fSrc"></div>
+    <select id="fArea" style="margin-bottom:8px"></select>
     <div class="hint" id="cnt"></div>
     <div id="lList"></div>
   </section>
@@ -116,8 +119,10 @@ nav button.on{color:var(--g)}
         <div class="row" style="align-items:center"><h2 style="margin:0" data-i="toH"></h2>
           <button class="btn sec" id="bAll" style="flex:none;padding:6px 10px;font-size:13px" data-i="all"></button></div>
         <div class="chips" id="sSrc" style="margin-top:8px"></div>
-        <label data-i="lastConv"></label>
-        <select id="sConv" style="margin-bottom:8px"></select>
+        <div class="grid2" style="margin-bottom:8px">
+          <div><label data-i="area"></label><select id="sArea"></select></div>
+          <div><label data-i="lastConv"></label><select id="sConv"></select></div>
+        </div>
         <div id="tgtList"></div>
       </div>
       <button class="btn wa full big" id="bStart"></button>
@@ -154,6 +159,12 @@ nav button.on{color:var(--g)}
       </div>
     </div>
     <div class="card">
+      <h2 data-i="areaH"></h2>
+      <p class="hint" data-i="areaHint"></p>
+      <div id="areaList"></div>
+      <div class="row" style="margin-top:8px"><input id="areaNew" data-ip="areaPh"><button class="btn" id="bAreaAdd" style="flex:none" data-i="add"></button></div>
+    </div>
+    <div class="card">
       <h2 data-i="convH"></h2>
       <p class="hint" data-i="convHint"></p>
       <div id="convList"></div>
@@ -172,13 +183,13 @@ nav button.on{color:var(--g)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 4;
+const VERSION = 5;
 const FILE = 'leads/leads.json', TFILE = 'leads/templates.json', AFILE = 'leads/answers.json';
 const SRC = ['Threads','FB','Referral'];
 
 // ---------- i18n ----------
 const I={
-ms:{lastConv:'Last conversation',convNone:'— Pilih —',convAll:'Semua',convH:'Pilihan Last conversation',convHint:'Senarai pilihan untuk dropdown Last conversation (cth: Tanya harga). Tambah atau padam ikut keperluan.',convPh:'cth: Tanya harga',add:'Tambah',convDelQ:'Padam pilihan ini?',nAns:'Jawapan',ansSearch:'Cari soalan…',newAns:'+ Baru',ansQ:'Soalan',ansA:'Jawapan',copy:'Salin',copied:'Disalin — tampal dalam WhatsApp',ansDelQ:'Padam jawapan ini?',noAns:'Tiada jawapan',title:'Pelanggan GenQi',nAdd:'Tambah',nList:'Senarai',nSend:'Hantar',nSet:'Tetapan',
+ms:{area:'Kawasan',areaAll:'Semua kawasan',areaH:'Pilihan Kawasan',areaHint:'Senarai kawasan untuk dropdown pelanggan. Tambah atau padam ikut keperluan.',areaPh:'cth: Kajang',lastConv:'Last conversation',convNone:'— Pilih —',convAll:'Semua',convH:'Pilihan Last conversation',convHint:'Senarai pilihan untuk dropdown Last conversation (cth: Tanya harga). Tambah atau padam ikut keperluan.',convPh:'cth: Tanya harga',add:'Tambah',convDelQ:'Padam pilihan ini?',nAns:'Jawapan',ansSearch:'Cari soalan…',newAns:'+ Baru',ansQ:'Soalan',ansA:'Jawapan',copy:'Salin',copied:'Disalin — tampal dalam WhatsApp',ansDelQ:'Padam jawapan ini?',noAns:'Tiada jawapan',title:'Pelanggan GenQi',nAdd:'Tambah',nList:'Senarai',nSend:'Hantar',nSet:'Tetapan',
 addH:'Tambah pelanggan',phone:'No. WhatsApp',name:'Nama',source:'Dari mana',paste:'Tampal',save:'Simpan',
 recentH:'Baru ditambah',badPhone:'Nombor tak sah',needSrc:'Pilih dari mana',saved:'Disimpan',dupUpd:'Nombor sudah ada — dikemas kini',
 searchPh:'Cari nama / nombor…',all:'Semua',cntN:n=>n+' pelanggan',empty:'Tiada pelanggan',
@@ -190,7 +201,7 @@ openWa:'Buka WhatsApp & hantar',runHint:'WhatsApp terbuka dengan mesej siap. Tek
 runPos:(i,n)=>'Pelanggan '+i+' / '+n,skip:'Langkau',stop:'Berhenti',doneN:n=>'Siap. '+n+' mesej dibuka.',
 setH:'Sambungan GitHub',setHint:'Guna token yang sama dengan app Konten FB. Data dalam repo private fb-genqi-data (folder leads/).',
 reload:'Muat semula data',needSet:'Masukkan token dalam Tetapan',err:'Ralat: ',lastSent:'Terakhir',ver:'Versi '},
-en:{lastConv:'Last conversation',convNone:'— Choose —',convAll:'All',convH:'Last conversation options',convHint:'Options for the Last conversation dropdown (e.g. Asked price). Add or delete as needed.',convPh:'e.g. Asked price',add:'Add',convDelQ:'Delete this option?',nAns:'Answers',ansSearch:'Search questions…',newAns:'+ New',ansQ:'Question',ansA:'Answer',copy:'Copy',copied:'Copied — paste in WhatsApp',ansDelQ:'Delete this answer?',noAns:'No answers',title:'GenQi Customers',nAdd:'Add',nList:'List',nSend:'Send',nSet:'Settings',
+en:{area:'Area',areaAll:'All areas',areaH:'Area options',areaHint:'Area list for the customer dropdown. Add or delete as needed.',areaPh:'e.g. Kajang',lastConv:'Last conversation',convNone:'— Choose —',convAll:'All',convH:'Last conversation options',convHint:'Options for the Last conversation dropdown (e.g. Asked price). Add or delete as needed.',convPh:'e.g. Asked price',add:'Add',convDelQ:'Delete this option?',nAns:'Answers',ansSearch:'Search questions…',newAns:'+ New',ansQ:'Question',ansA:'Answer',copy:'Copy',copied:'Copied — paste in WhatsApp',ansDelQ:'Delete this answer?',noAns:'No answers',title:'GenQi Customers',nAdd:'Add',nList:'List',nSend:'Send',nSet:'Settings',
 addH:'Add customer',phone:'WhatsApp no.',name:'Name',source:'Source',paste:'Paste',save:'Save',
 recentH:'Recently added',badPhone:'Invalid number',needSrc:'Choose a source',saved:'Saved',dupUpd:'Number exists — updated',
 searchPh:'Search name / number…',all:'All',cntN:n=>n+' customer(s)',empty:'No customers',
@@ -259,10 +270,11 @@ const A0=[
  {id:'a13',q:'Macam mana nak booking?',a:'Senang je. Bagi saya:\n1. Nama\n2. Kawasan / alamat\n3. Hari & masa yang awak nak\nSaya sahkan slot terus.'},
  {id:'a14',q:'Ada pakej lain?',a:'Ada beberapa pakej penjagaan, termasuk pakej pelangsingan badan. Awak nak fokus untuk apa? Saya cadangkan yang sesuai.'}];
 const C0=['Tanya harga','Tanya kawasan','Tanya cara / teknologi','Tanya slot / masa','Dah booking','Tak balas'].map((n,i)=>({id:'c'+i,name:n}));
-const D={C:{file:'leads/options.json',data:JSON.parse(localStorage.getItem('crm_conv')||'null')||C0,sha:null},A:{file:AFILE,data:JSON.parse(localStorage.getItem('crm_ans')||'null')||A0,sha:null},L:{file:FILE,data:JSON.parse(localStorage.getItem('crm_cache')||'[]'),sha:null},T:{file:TFILE,data:JSON.parse(localStorage.getItem('crm_tpls')||'null')||TPL0,sha:null}};
-const cacheKey={L:'crm_cache',T:'crm_tpls',A:'crm_ans',C:'crm_conv'};
+const R0=['Semenyih','Kajang','Bangi','Beranang','Nilai','Mantin','Putrajaya','Balakong','Cheras','Seri Kembangan','Hulu Langat','Lain-lain'].map((n,i)=>({id:'r'+i,name:n}));
+const D={R:{file:'leads/areas.json',data:JSON.parse(localStorage.getItem('crm_area')||'null')||R0,sha:null},C:{file:'leads/options.json',data:JSON.parse(localStorage.getItem('crm_conv')||'null')||C0,sha:null},A:{file:AFILE,data:JSON.parse(localStorage.getItem('crm_ans')||'null')||A0,sha:null},L:{file:FILE,data:JSON.parse(localStorage.getItem('crm_cache')||'[]'),sha:null},T:{file:TFILE,data:JSON.parse(localStorage.getItem('crm_tpls')||'null')||TPL0,sha:null}};
+const cacheKey={L:'crm_cache',T:'crm_tpls',A:'crm_ans',C:'crm_conv',R:'crm_area'};
 async function load(){
-  try{for(const k of ['L','T','A','C']){const f=await gh(D[k].file,{allow404:true});if(f){D[k].data=JSON.parse(b64d(f.content));D[k].sha=f.sha}localStorage.setItem(cacheKey[k],JSON.stringify(D[k].data))}
+  try{for(const k of ['L','T','A','C','R']){const f=await gh(D[k].file,{allow404:true});if(f){D[k].data=JSON.parse(b64d(f.content));D[k].sha=f.sha}localStorage.setItem(cacheKey[k],JSON.stringify(D[k].data))}
     renderAdd();renderList();renderSend();renderAns();renderConv()}catch(e){toast(t('err')+e.message,4000)}
 }
 let q0=Promise.resolve();
@@ -282,12 +294,16 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const now=()=>new Date().toISOString();
 function normPhone(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('0'))d='6'+d;else if(d.startsWith('1'))d='60'+d;return /^601\d{8,9}$/.test(d)?d:''}
 function fmtPhone(d){return d?('0'+d.slice(2)).replace(/^(\d{3})(\d+)$/,'$1-$2'):''}
-const convOpts=(sel,first)=>`<option value="">${first}</option>`+D.C.data.map(c=>`<option ${c.name===sel?'selected':''}>${esc(c.name)}</option>`).join('')+(sel&&!D.C.data.some(c=>c.name===sel)?`<option selected>${esc(sel)}</option>`:'');
+const optsOf=(list,sel,first)=>`<option value="">${first}</option>`+list.map(c=>`<option ${c.name===sel?'selected':''}>${esc(c.name)}</option>`).join('')+(sel&&!list.some(c=>c.name===sel)?`<option selected>${esc(sel)}</option>`:'');
+const convOpts=(sel,first)=>optsOf(D.C.data,sel,first),areaOpts=(sel,first)=>optsOf(D.R.data,sel,first);
 function renderConv(){
-  $('#aConv').innerHTML=convOpts($('#aConv').value,t('convNone'));
+  $('#aConv').innerHTML=convOpts($('#aConv').value,t('convNone'));$('#aArea').innerHTML=areaOpts($('#aArea').value,t('convNone'));
+  $('#areaList').innerHTML=D.R.data.map(c=>`<div class="chk" style="justify-content:space-between"><span>${esc(c.name)}</span><button class="btn red" style="padding:6px 10px;font-size:12px" data-id="${c.id}">${t('del')}</button></div>`).join('');
+  $('#areaList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!confirm(t('convDelQ')))return;D.R.data=D.R.data.filter(c=>c.id!==b.dataset.id);save('R','Kawasan: padam');renderConv();renderList();renderSend()});
   $('#convList').innerHTML=D.C.data.map(c=>`<div class="chk" style="justify-content:space-between"><span>${esc(c.name)}</span><button class="btn red" style="padding:6px 10px;font-size:12px" data-id="${c.id}">${t('del')}</button></div>`).join('');
   $('#convList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!confirm(t('convDelQ')))return;D.C.data=D.C.data.filter(c=>c.id!==b.dataset.id);save('C','Pilihan: padam');renderConv();renderSend()});
 }
+$('#bAreaAdd').onclick=()=>{const n=$('#areaNew').value.trim();if(!n)return;D.R.data.push({id:uid(),name:n,updatedAt:now()});$('#areaNew').value='';save('R','Kawasan: '+n);renderConv();renderList();renderSend()};
 $('#bConvAdd').onclick=()=>{const n=$('#convNew').value.trim();if(!n)return;D.C.data.push({id:uid(),name:n,updatedAt:now()});$('#convNew').value='';save('C','Pilihan: '+n);renderConv();renderSend()};
 const srcChips=(sel,all)=>(all?['all',...SRC]:SRC).map(s=>`<button data-s="${s}" class="${sel===s?'on':''}">${s==='all'?t('all'):s}</button>`).join('');
 
@@ -297,39 +313,41 @@ function renderAdd(){
   $('#aSrc').innerHTML=SRC.map(s=>`<button data-s="${s}" class="${ASRC===s?'on':''}">${s}</button>`).join('');
   $('#aSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{ASRC=b.dataset.s;renderAdd()});
   const r=[...D.L.data].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5);
-  $('#recent').innerHTML=r.map(p=>`<div class="card lead" style="padding:10px"><div><b>${esc(p.name||'-')}</b><small>${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.conv?' · 💬 '+esc(p.conv):''}</small></div></div>`).join('');
+  $('#recent').innerHTML=r.map(p=>`<div class="card lead" style="padding:10px"><div><b>${esc(p.name||'-')}</b><small>${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.area?' · 📍 '+esc(p.area):''}${p.conv?' · 💬 '+esc(p.conv):''}</small></div></div>`).join('');
 }
 $('#bClip').onclick=async()=>{try{$('#aPhone').value=await navigator.clipboard.readText();$('#aName').focus()}catch(e){$('#aPhone').focus()}};
 $('#bAdd').onclick=()=>{
   const ph=normPhone($('#aPhone').value);if(!ph)return toast(t('badPhone'));if(!ASRC)return toast(t('needSrc'));
   const name=$('#aName').value.trim(),ex=D.L.data.find(x=>x.phone===ph);
-  const conv=$('#aConv').value;
-  if(ex){Object.assign(ex,{name:name||ex.name,source:ASRC,...(conv?{conv}:{}),updatedAt:now()});toast(t('dupUpd'))}
-  else{D.L.data.push({id:uid(),name,phone:ph,source:ASRC,conv,createdAt:now(),updatedAt:now(),sent:[]});toast(t('saved'))}
-  $('#aPhone').value='';$('#aName').value='';$('#aConv').value='';renderAdd();renderList();save('L','Pelanggan: '+ph);
+  const conv=$('#aConv').value,area=$('#aArea').value;
+  if(ex){Object.assign(ex,{name:name||ex.name,source:ASRC,...(conv?{conv}:{}),...(area?{area}:{}),updatedAt:now()});toast(t('dupUpd'))}
+  else{D.L.data.push({id:uid(),name,phone:ph,source:ASRC,area,conv,createdAt:now(),updatedAt:now(),sent:[]});toast(t('saved'))}
+  $('#aPhone').value='';$('#aName').value='';$('#aConv').value='';$('#aArea').value='';renderAdd();renderList();save('L','Pelanggan: '+ph);
 };
 
 // ---------- SENARAI ----------
-let LF='all';
+let LF='all',LA='';
 function renderList(){
   $('#fSrc').innerHTML=srcChips(LF,true);$('#fSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{LF=b.dataset.s;renderList()});
   const q=$('#q').value.toLowerCase().trim();
-  const it=D.L.data.filter(p=>(LF==='all'||p.source===LF)&&(!q||[p.name,p.phone,fmtPhone(p.phone)].join(' ').toLowerCase().includes(q)))
+  $('#fArea').innerHTML=areaOpts(LA,t('areaAll'));$('#fArea').onchange=()=>{LA=$('#fArea').value;renderList()};
+  const it=D.L.data.filter(p=>(LF==='all'||p.source===LF)&&(!LA||p.area===LA)&&(!q||[p.name,p.phone,fmtPhone(p.phone),p.area,p.conv].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   $('#cnt').textContent=t('cntN',it.length);
   const box=$('#lList');box.innerHTML=it.length?'':`<div class="empty">${t('empty')}</div>`;
   it.forEach(p=>{const d=document.createElement('div');d.className='card';const last=(p.sent||[]).slice(-1)[0];
-    d.innerHTML=`<div class="lead"><div><b>${esc(p.name||'-')}</b><small>${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.conv?' · 💬 '+esc(p.conv):''}${last?' · '+t('lastSent')+': '+esc(last.t)+' '+new Date(last.at).toLocaleDateString():''}</small></div>
+    d.innerHTML=`<div class="lead"><div><b>${esc(p.name||'-')}</b><small>${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.area?' · 📍 '+esc(p.area):''}${p.conv?' · 💬 '+esc(p.conv):''}${last?' · '+t('lastSent')+': '+esc(last.t)+' '+new Date(last.at).toLocaleDateString():''}</small></div>
       <div style="display:flex;gap:6px;flex:none"><a class="btn wa" style="padding:8px 10px" target="_blank" rel="noopener" href="https://wa.me/${p.phone}">${t('chat')}</a>
       <button class="btn sec" style="padding:8px 10px" data-e>${t('edit')}</button></div></div><div data-f></div>`;
     d.querySelector('[data-e]').onclick=()=>{const f=d.querySelector('[data-f]');if(f.innerHTML){f.innerHTML='';return}let src=p.source;
       f.innerHTML=`<label>${t('name')}</label><input data-n value="${esc(p.name)}"><label>${t('phone')}</label><input data-p inputmode="tel" value="${esc(fmtPhone(p.phone))}">
         <label>${t('source')}</label><div class="src">${SRC.map(s=>`<button data-s="${s}" class="${s===src?'on':''}">${s}</button>`).join('')}</div>
+        <label>${t('area')}</label><select data-a>${areaOpts(p.area||'',t('convNone'))}</select>
         <label>${t('lastConv')}</label><select data-c>${convOpts(p.conv||'',t('convNone'))}</select>
         <div class="row" style="margin-top:10px"><button class="btn" data-u>${t('save')}</button><button class="btn red" data-d>${t('del')}</button></div>`;
       f.querySelectorAll('.src button').forEach(b=>b.onclick=()=>{src=b.dataset.s;f.querySelectorAll('.src button').forEach(x=>x.classList.toggle('on',x===b))});
       f.querySelector('[data-u]').onclick=()=>{const ph=normPhone(f.querySelector('[data-p]').value);if(!ph)return toast(t('badPhone'));
-        Object.assign(p,{name:f.querySelector('[data-n]').value.trim(),phone:ph,source:src,conv:f.querySelector('[data-c]').value,updatedAt:now()});renderList();renderAdd();renderSend();save('L','Pelanggan: ubah '+ph).then(()=>toast(t('saved')))};
+        Object.assign(p,{name:f.querySelector('[data-n]').value.trim(),phone:ph,source:src,conv:f.querySelector('[data-c]').value,area:f.querySelector('[data-a]').value,updatedAt:now()});renderList();renderAdd();renderSend();save('L','Pelanggan: ubah '+ph).then(()=>toast(t('saved')))};
       f.querySelector('[data-d]').onclick=()=>{if(!confirm(t('delQ')))return;D.L.data=D.L.data.filter(x=>x.id!==p.id);renderList();renderAdd();renderSend();save('L','Pelanggan: padam')}};
     box.appendChild(d)});
 }
@@ -361,7 +379,7 @@ $('#aq').oninput=renderAns;
 $('#bNewAns').onclick=()=>{AEDIT={id:uid(),q:'',a:''};renderAns();$('#ansEdit [data-q]').focus()};
 
 // ---------- HANTAR ----------
-let CUR=null,SF='all',SC='',EXC=new Set(),RUN=null,EDIT=null; // EXC = pelanggan yang dinyahtanda (lalai: semua ditanda)
+let CUR=null,SF='all',SC='',SA='',EXC=new Set(),RUN=null,EDIT=null; // EXC = pelanggan yang dinyahtanda (lalai: semua ditanda)
 function tplEditor(){
   const box=$('#tplEdit');if(!EDIT){box.innerHTML='';return}
   box.innerHTML=`<div class="card" style="border-color:var(--g2)"><label>${t('tplName')}</label><input data-n value="${esc(EDIT.name)}">
@@ -373,16 +391,17 @@ function tplEditor(){
   const del=box.querySelector('[data-d]');if(del)del.onclick=()=>{if(!confirm(t('tplDelQ')))return;D.T.data=D.T.data.filter(z=>z.id!==EDIT.id);if(CUR===EDIT.id)CUR=null;EDIT=null;save('T','Template: padam');renderSend()};
 }
 $('#bNewTpl').onclick=()=>{EDIT={id:uid(),name:'',text:'Salam {nama}, '};renderSend();$('#tplEdit [data-n]').focus()};
-const targets=()=>D.L.data.filter(p=>normPhone(p.phone)&&(SF==='all'||p.source===SF)&&(!SC||p.conv===SC)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+const targets=()=>D.L.data.filter(p=>normPhone(p.phone)&&(SF==='all'||p.source===SF)&&(!SC||p.conv===SC)&&(!SA||p.area===SA)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 function renderSend(){
   if(RUN)return;tplEditor();
   const T=D.T.data;
   $('#tplList').innerHTML=T.length?T.map(x=>`<div class="tpl ${x.id===CUR?'on':''}" data-id="${x.id}"><div class="row" style="align-items:center"><b style="margin:0">${esc(x.name)}</b><button class="btn sec" style="flex:none;padding:4px 10px;font-size:12px" data-e="${x.id}">${t('edit')}</button></div><div class="txt">${esc(x.text)}</div></div>`).join(''):`<div class="empty">${t('noTpl')}</div>`;
   $('#tplList').querySelectorAll('.tpl').forEach(el=>el.onclick=e=>{const ed=e.target.dataset.e;if(ed){const x=T.find(z=>z.id===ed);EDIT={...x,_old:true};renderSend();return}CUR=el.dataset.id;renderSend()});
+  $('#sArea').innerHTML=areaOpts(SA,t('areaAll'));$('#sArea').onchange=()=>{SA=$('#sArea').value;EXC=new Set();renderSend()};
   $('#sConv').innerHTML=convOpts(SC,t('convAll'));$('#sConv').onchange=()=>{SC=$('#sConv').value;EXC=new Set();renderSend()};
   $('#sSrc').innerHTML=srcChips(SF,true);$('#sSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{SF=b.dataset.s;EXC=new Set();renderSend()});
   const tg=targets(),on=p=>!EXC.has(p.id);
-  $('#tgtList').innerHTML=tg.length?tg.map(p=>{const last=(p.sent||[]).slice(-1)[0];return `<label class="chk"><input type="checkbox" data-id="${p.id}" ${on(p)?'checked':''}><span><b>${esc(p.name||fmtPhone(p.phone))}</b><br><small class="hint">${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.conv?' · 💬 '+esc(p.conv):''}${last?' · '+t('lastSent')+': '+esc(last.t):''}</small></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
+  $('#tgtList').innerHTML=tg.length?tg.map(p=>{const last=(p.sent||[]).slice(-1)[0];return `<label class="chk"><input type="checkbox" data-id="${p.id}" ${on(p)?'checked':''}><span><b>${esc(p.name||fmtPhone(p.phone))}</b><br><small class="hint">${esc(fmtPhone(p.phone))} · ${esc(p.source)}${p.area?' · 📍 '+esc(p.area):''}${p.conv?' · 💬 '+esc(p.conv):''}${last?' · '+t('lastSent')+': '+esc(last.t):''}</small></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
   $('#tgtList').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?EXC.delete(c.dataset.id):EXC.add(c.dataset.id);upd()});
   const upd=()=>{const n=tg.filter(on).length;$('#bStart').textContent=t('startN',n);$('#bStart').disabled=!n};upd();
 }
