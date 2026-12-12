@@ -52,7 +52,7 @@ nav button.on{color:var(--o)}
 .slot.empty{border-style:dashed}
 .prod{display:inline-block;font-size:12px;font-weight:600;color:var(--o);margin-top:3px}
 .pi{border-bottom:1px solid var(--bd);padding:8px 0;display:flex;gap:8px;align-items:flex-start}.pi:last-child{border:0}.pi .bd{flex:1;min-width:0}.pi small{color:var(--mut);font-size:12px;display:block;word-break:break-all}
-.pr{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;margin-bottom:6px}.pr b{font-size:13px}.pr select{padding:6px;font-size:13px}.pday{font-weight:700;font-size:13px;margin:10px 0 4px}
+.pr{display:grid;grid-template-columns:44px 1fr auto;gap:6px;align-items:center;margin-bottom:6px}.pr b{font-size:13px}.pr select{padding:6px;font-size:13px}.pday{font-weight:700;font-size:13px;margin:10px 0 4px}
 .kind{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
 .kind.A{background:#fde3dc;color:var(--o)}.kind.O{background:#e3eefc;color:var(--blu)}
 .st{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:4px;background:#eee;color:var(--mut)}
@@ -139,7 +139,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 8;
+const VERSION = 9;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
@@ -351,9 +351,8 @@ function renderProd(){
   $('#prodH').textContent=t('prodH')+' ('+P.data.length+')';
   $('#prodList').innerHTML=L.length?L.map(p=>`<div class="pi"><div class="bd"><b>${esc(p.name)}</b>${p.cat?` <span class="kind O">${esc(p.cat)}</span>`:''}${p.com?` <span class="kind A">${esc(p.com)}%</span>`:''}
     ${p.link?`<small><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}<small>${t('usedN',usedCount(p.id))}</small></div>
-    <button class="btn sm" data-c="${p.id}" style="flex:none">${t('copy')}</button><button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
+    <button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
   document.querySelectorAll('#prodList [data-e]').forEach(b=>b.onclick=()=>{PED=b.dataset.e;renderPE()});
-  document.querySelectorAll('#prodList [data-c]').forEach(b=>b.onclick=()=>{const p=P.data.find(x=>x.id===b.dataset.c);copyTxt(p.link||p.name);toast(p.link?t('copiedL'):t('copiedN'))});
 }
 function renderPE(){
   if(PED===null){if($('#edBody').dataset.k==='p'){closeEd();$('#edBody').dataset.k=''}return}
@@ -379,7 +378,8 @@ function renderPlan(){
   const opts=sel=>`<option value="">${t('none0')}</option>`+[...P.data].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
   let f=0;
   $('#plan').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(PWK,i);return `<div class="pday">${t('daysL')[i]} ${dmy(d)}</div>`+AS().map(s=>{const v=(PL.data[d]||{})[s.t]||'';if(v)f++;
-    return `<div class="pr"><b>${s.t}</b><select data-d="${d}" data-t="${s.t}">${opts(v)}</select></div>`}).join('')}).join('')+`<p class="hint">${t('planN',f,AS().length*7)}</p>`;
+    return `<div class="pr"><b>${s.t}</b><select data-d="${d}" data-t="${s.t}">${opts(v)}</select><button class="btn sm" data-c="${v}" ${v?'':'disabled'}>${t('copy')}</button></div>`}).join('')}).join('')+`<p class="hint">${t('planN',f,AS().length*7)}</p>`;
+  document.querySelectorAll('#plan [data-c]').forEach(b=>b.onclick=()=>{const p=P.data.find(x=>x.id===b.dataset.c);if(!p)return;copyTxt(p.link||p.name);toast(p.link?t('copiedL'):t('copiedN'))});
   document.querySelectorAll('#plan select').forEach(e=>e.onchange=()=>{const d=e.dataset.d;PL.data[d]=PL.data[d]||{};if(e.value)PL.data[d][e.dataset.t]=e.value;else delete PL.data[d][e.dataset.t];
     savePL('Shopee: rancangan '+d+' '+e.dataset.t);renderPlan();renderProd();renderWeek()});
 }
