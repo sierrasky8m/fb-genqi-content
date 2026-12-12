@@ -1,5 +1,5 @@
-const VERSION = 'fg-v26';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'crm/', 'crm/index.html', 'crm/manifest.webmanifest'];
+const VERSION = 'fg-v27';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'crm/', 'crm/index.html', 'crm/manifest.webmanifest', 'shopee/', 'shopee/index.html', 'shopee/manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)));
   self.skipWaiting();

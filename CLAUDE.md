@@ -87,6 +87,15 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 - Hantar: pilih template → tapis sumber → tanda pelanggan (lalai semua; `EXC` = dinyahtanda) → mod giliran `wa.me/<no>?text=` satu per satu (bukan blast — elak ban).
 - `save(k)` berturutan; konflik 409 → muat semula & gabung ikut `id`/`updatedAt`.
 
+## App Shopee Affiliate — `shopee/`
+- URL: https://sierrasky8m.github.io/fb-genqi-content/shopee/ (PWA berasingan, manifest sendiri, guna `../sw.js`). Untuk akaun Threads **Setup Padu** (bukan Sierra Wellness).
+- Faizal tampal thread dari ViralKaya (Post utama / Komen 1 / Komen 2, dipisah `---`). Thread ada link Shopee → slot Affiliate, lain → Organik, ikut urutan; >10 sambung hari berikut. Editor setiap slot (3 kotak).
+- Slot harian (`SLOTS`, MYT): Affiliate 07:00, 13:00, 19:00, 21:00; Organik 09:00, 11:00, 15:00, 17:00, 20:30, 22:50. Jarak ≥30 minit dari post Sierra Wellness (jam genap).
+- Semakan (app & Claude): setiap bahagian ≤500 aksara (code point), ≤5 link, slot Affiliate wajib link Shopee. Tak lulus = jangan post.
+- Data: `fb-genqi-data/shopee/days/<YYYY-MM-DD>.json` = `{date, slots:{"HH:MM":{kind:"A"|"O", parts:[main,c1,c2], status:"Belum"|"Dah post"|"Gagal", posted:<bilangan bahagian berjaya 0-3>, url, postedAt, note, updatedAt}}}`. Token sama (`fg_set`). Cache `sp_cache`, draf tampal `sp_draft`.
+- App tak benarkan ubah slot yang `status:"Dah post"` atau `posted>0`.
+- Claude post: teks 100% sama (jangan ubah ejaan/emoji/link). Semak profil aktif = Setup Padu. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Kemas kini `posted` selepas setiap bahagian; gagal = berhenti, jangan post semula bahagian yang berjaya. Jangan bertembung dengan run FB Page (9:00/13:00/20:30) dalam Chrome yang sama — tunggu siap.
+
 ## Tech stack
 HTML + CSS + vanilla JS dalam `index.html`. GitHub REST API. Hosting: GitHub Pages.
 
@@ -117,6 +126,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 27 / Shopee v1. App baru `shopee/` (jadual 7×10 slot, tampal + semak, editor slot). Fail: shopee/index.html, shopee/manifest.webmanifest, sw.js (fg-v27), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 26 / CRM v5. Medan Kawasan (dropdown, pilihan di Tetapan, tapis di Senarai & Hantar). Fail: crm/index.html, sw.js (fg-v26), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 25 / CRM v4. Baiki: ubah dalam Senarai kini kemas kini "Baru ditambah" & Hantar. Tambah medan Last conversation (dropdown, pilihan di Tetapan, tapis di Hantar). Fail: crm/index.html, sw.js (fg-v25), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 24. Connector Drive ditukar ke faizalanuarprimus@gmail.com; folder Video FB baru dicipta di situ (folder lama di HR Partner dibuang ke Trash). Fail: index.html, sw.js (fg-v24), CLAUDE.md.
