@@ -89,10 +89,10 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 
 ## App Shopee Affiliate — `shopee/`
 - URL: https://sierrasky8m.github.io/fb-genqi-content/shopee/ (PWA berasingan, manifest sendiri, guna `../sw.js`). Untuk akaun Threads **Setup Padu** (bukan Sierra Wellness).
-- Faizal tampal thread dari ViralKaya (Post utama / Komen 1 / Komen 2, dipisah `---`). Thread ada link Shopee → slot Affiliate, lain → Organik, ikut urutan; >10 sambung hari berikut. Editor setiap slot (3 kotak).
+- Faizal isi setiap slot satu-satu dalam tab Jadual (editor 3 kotak: Post utama / Komen 1 / Komen 2). Tab Tampal pukal DIBUANG (v3) — output ViralKaya tak boleh disalin pukal.
 - Slot harian (`SLOTS`, MYT): Affiliate 07:00, 13:00, 19:00, 21:00; Organik 09:00, 11:00, 15:00, 17:00, 20:30, 22:50. Jarak ≥30 minit dari post Sierra Wellness (jam genap).
 - Semakan (app & Claude): setiap bahagian ≤500 aksara (code point), ≤5 link, slot Affiliate wajib link Shopee. Tak lulus = jangan post.
-- Data: `fb-genqi-data/shopee/days/<YYYY-MM-DD>.json` = `{date, slots:{"HH:MM":{kind:"A"|"O", parts:[main,c1,c2], status:"Belum"|"Dah post"|"Gagal", posted:<bilangan bahagian berjaya 0-3>, url, postedAt, note, updatedAt}}}`. Token sama (`fg_set`). Cache `sp_cache`, draf tampal `sp_draft`.
+- Data: `fb-genqi-data/shopee/days/<YYYY-MM-DD>.json` = `{date, slots:{"HH:MM":{kind:"A"|"O", parts:[main,c1,c2], status:"Belum"|"Dah post"|"Gagal", posted:<bilangan bahagian berjaya 0-3>, url, postedAt, note, updatedAt}}}`. Token sama (`fg_set`). Cache `sp_cache`.
 - App tak benarkan ubah slot yang `status:"Dah post"` atau `posted>0`.
 - Claude post: teks 100% sama (jangan ubah ejaan/emoji/link). Guna profil Chrome khas Setup Padu (extension Claude sendiri, Browser 2) dan semak profil = @setuppadu; selepas itu select_browser balik ke Browser 1 (Sierra Wellness). Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Kemas kini `posted` selepas setiap bahagian; gagal = berhenti, jangan post semula bahagian yang berjaya. Jangan bertembung dengan run FB Page (9:00/13:00/20:30) dalam Chrome yang sama — tunggu siap.
 
@@ -126,6 +126,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 29 / Shopee v3. Buang tab Tampal (Faizal isi slot dalam Jadual sahaja). Fail: shopee/index.html, sw.js (fg-v29), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 28 / Shopee v2. Teks "Cara Claude post" ikut profil Chrome khas Setup Padu (Browser 2). Fail: shopee/index.html, sw.js (fg-v28), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 27 / Shopee v1. App baru `shopee/` (jadual 7×10 slot, tampal + semak, editor slot). Fail: shopee/index.html, shopee/manifest.webmanifest, sw.js (fg-v27), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 26 / CRM v5. Medan Kawasan (dropdown, pilihan di Tetapan, tapis di Senarai & Hantar). Fail: crm/index.html, sw.js (fg-v26), index.html (VERSION), CLAUDE.md.

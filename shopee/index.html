@@ -25,7 +25,6 @@ h2{font-size:15px;margin:0 0 8px}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 input,textarea,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
 textarea{min-height:90px;resize:vertical;font-size:14px}
-#paste{min-height:200px;font-size:13px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:600;background:var(--o2);color:#fff;cursor:pointer;text-decoration:none}
 .btn.sec{background:#fbe9e5;color:var(--o)}
 .btn.red{background:#fde8e6;color:var(--red)}
@@ -89,20 +88,6 @@ a{color:var(--o)}
     <div id="slots"></div>
   </section>
 
-  <!-- TAMPAL -->
-  <section class="tab" id="t-paste">
-    <div class="card">
-      <h2 data-i="pasteH"></h2>
-      <p class="hint" data-i="pasteHint"></p>
-      <label data-i="startDay"></label>
-      <select id="pDay"></select>
-      <label data-i="pasteLbl"></label>
-      <textarea id="paste" data-ip="pastePh"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn sec" id="bClear" data-i="clear"></button><button class="btn" id="bCheck" data-i="check"></button></div>
-    </div>
-    <div id="pRes"></div>
-  </section>
-
   <!-- TETAPAN -->
   <section class="tab" id="t-set">
     <div class="card">
@@ -128,25 +113,22 @@ a{color:var(--o)}
 
 <nav>
   <button data-t="week" class="on" data-i="nWeek"></button>
-  <button data-t="paste" data-i="nPaste"></button>
   <button data-t="set" data-i="nSet"></button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const VERSION = 2;
+const VERSION = 3;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nPaste:'Tampal',nSet:'Tetapan',
+ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',
 days:['Isn','Sel','Rab','Kha','Jum','Sab','Aha'],daysL:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
 A:'Affiliate',O:'Organik',empty:'Kosong — tekan untuk isi',Belum:'Menunggu',Dah:'Dah post',Gagal:'Gagal',
 sumN:(f,n)=>f+'/'+n+' terisi',sumP:n=>n+' dah post',sumF:n=>n+' gagal',
-pasteH:'Tampal thread',pasteHint:'Tampal thread dari ViralKaya. Pisahkan setiap thread dengan baris "---". Setiap thread: Post utama, Komen 1, Komen 2 (boleh tulis label "Post utama:", "Komen 1:", "Komen 2:"). Thread yang ada link Shopee masuk slot Affiliate, yang lain masuk slot Organik, ikut urutan. Lebih 10 thread = sambung hari berikutnya.',
-startDay:'Mula dari hari',pasteLbl:'Thread',pastePh:'Post utama:\n…\nKomen 1:\n…\nKomen 2:\n… https://s.shopee.com.my/…\n---\nPost utama:\n…',
 clear:'Kosongkan',check:'Semak',none:'Tiada thread dijumpai',
 main:'Post utama',c1:'Komen 1',c2:'Komen 2',chars:'aksara',links:'link',
 eLen:(p,n)=>p+': '+n+' aksara (maks 500)',eLnk:(p,n)=>p+': '+n+' link (maks 5)',eShp:'Slot Affiliate tapi tiada link Shopee',eMain:'Post utama kosong',
@@ -159,12 +141,10 @@ postedAt:'Dipost',link:'Buka post',note:'Nota',
 slotH:'Slot harian',slotHint:'Waktu Malaysia. 8:30 & 10:50 malam dianjak supaya jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Satu hari: 4 Affiliate + 6 Organik.',
 ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Guna tetingkap Chrome khas Setup Padu sahaja, buka threads.com dan pastikan profil ialah <b>@setuppadu</b>. Bukan Setup Padu = tak post.<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Kembali ke tetingkap Chrome <b>Sierra Wellness</b> (Sierra Wellness tak terusik).<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
-en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nPaste:'Paste',nSet:'Settings',
+en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 A:'Affiliate',O:'Organic',empty:'Empty — tap to fill',Belum:'Queued',Dah:'Posted',Gagal:'Failed',
 sumN:(f,n)=>f+'/'+n+' filled',sumP:n=>n+' posted',sumF:n=>n+' failed',
-pasteH:'Paste threads',pasteHint:'Paste threads from ViralKaya. Separate each thread with a "---" line. Each thread: Main post, Comment 1, Comment 2 (labels "Post utama:", "Komen 1:", "Komen 2:" are supported). Threads with a Shopee link go to Affiliate slots, the rest to Organic slots, in order. More than 10 threads continue on the next day.',
-startDay:'Start from day',pasteLbl:'Threads',pastePh:'Post utama:\n…\nKomen 1:\n…\nKomen 2:\n… https://s.shopee.com.my/…\n---\nPost utama:\n…',
 clear:'Clear',check:'Check',none:'No threads found',
 main:'Main post',c1:'Comment 1',c2:'Comment 2',chars:'chars',links:'links',
 eLen:(p,n)=>p+': '+n+' chars (max 500)',eLnk:(p,n)=>p+': '+n+' links (max 5)',eShp:'Affiliate slot but no Shopee link',eMain:'Main post is empty',
@@ -315,47 +295,6 @@ function openEd(d,tm){
 function closeEd(){$('#ed').classList.remove('on')}
 $('#ed').onclick=e=>{if(e.target.id==='ed')closeEd()};
 
-// ---------- tampal ----------
-let PLAN=[];
-function fillDaySel(){const cur=$('#pDay').value;$('#pDay').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(WK,i);return `<option value="${d}">${t('daysL')[i]} ${dmy(d)}</option>`}).join('');$('#pDay').value=cur&&cur>=WK&&cur<=addD(WK,6)?cur:addD(WK,DAY)}
-async function check(){
-  const th=parsePaste($('#paste').value);
-  if(!th.length){$('#pRes').innerHTML=`<div class="card errs">${t('none')}</div>`;return}
-  const start=$('#pDay').value;PLAN=[];const dayErr=[];
-  for(let c=0;c*10<th.length;c++){
-    const d=addD(start,c),chunk=th.slice(c*10,c*10+10);
-    try{if(SHA[d]===undefined)await loadDay(d)}catch(e){toast(t('err')+e.message,4000)}
-    const aS=SLOTS.filter(s=>s.k==='A'),oS=SLOTS.filter(s=>s.k==='O');let ai=0,oi=0;
-    const di=(new Date(d+'T00:00:00').getDay()+6)%7,dl=t('daysL')[di]+' '+dmy(d);
-    const extraA=[],extraO=[];
-    chunk.forEach((x,j)=>{const isA=hasShopee(x.parts);const s=isA?aS[ai++]:oS[oi++];
-      if(!s){(isA?extraA:extraO).push(x);return}
-      const old=((DAYS[d]||{}).slots||{})[s.t];const errs=checkThread(x.parts,s.k),warn=[];
-      if(old&&(old.status==='Dah post'||old.posted>0))errs.push(t('eTaken'));else if(old)warn.push(t('wOver'));
-      if(x.single)warn.push(t('wParts'));
-      PLAN.push({d,dl,s,parts:x.parts,errs,warn,n:c*10+j+1});});
-    if(extraA.length)dayErr.push(t('eNoA',dl,ai));
-    if(extraO.length)dayErr.push(t('eNoO',dl,oi));
-  }
-  PLAN.sort((a,b)=>(a.d+a.s.t).localeCompare(b.d+b.s.t));
-  const ok=PLAN.filter(p=>!p.errs.length),bad=PLAN.length-ok.length;
-  $('#pRes').innerHTML=(dayErr.length?`<div class="errs">${dayErr.map(esc).join('\n')}</div>`:'')+
-    (bad?`<div class="errs">${t('badN',bad)}</div>`:`<div class="oks">${t('allOk',PLAN.length)}</div>`)+
-    (ok.length&&!dayErr.length?`<button class="btn full big" id="bSaveAll" style="margin-bottom:10px">${t('saveN',ok.length)}</button>`:'')+
-    PLAN.map(p=>`<div class="prev ${p.errs.length?'bad':''}"><b>${esc(p.dl)} · ${p.s.t}</b> <span class="kind ${p.s.k}">${t(p.s.k)}</span> <small style="color:var(--mut)">#${p.n}</small>
-      ${p.errs.length?`<div class="errs">${p.errs.map(esc).join('\n')}</div>`:''}${p.warn.length?`<div class="hint" style="color:var(--amb)">${p.warn.map(esc).join(' · ')}</div>`:''}
-      ${p.parts.map((x,i)=>x?`<div class="lb">${PN()[i]} · ${cc(x)} ${t('chars')} · ${nLinks(x)} ${t('links')}</div><div class="txt">${esc(x)}</div>`:'').join('')}</div>`).join('');
-  const b=$('#bSaveAll');if(b)b.onclick=async()=>{b.disabled=true;b.textContent=t('saving');
-    const by={};ok.forEach(p=>{(by[p.d]=by[p.d]||{})[p.s.t]={kind:p.s.k,parts:p.parts,status:'Belum',posted:0,url:'',postedAt:'',note:'',updatedAt:now()}});
-    try{for(const [d,ch] of Object.entries(by))await saveDay(d,ch,'Shopee: tampal '+Object.keys(ch).length+' thread '+d);
-      toast(t('saved'));$('#paste').value='';localStorage.removeItem('sp_draft');$('#pRes').innerHTML=`<div class="oks">${t('saved')} (${ok.length})</div>`;renderWeek()}
-    catch(e){toast(t('err')+e.message,5000);b.disabled=false;b.textContent=t('saveN',ok.length)}};
-}
-$('#bCheck').onclick=check;
-$('#bClear').onclick=()=>{$('#paste').value='';localStorage.removeItem('sp_draft');$('#pRes').innerHTML=''};
-$('#paste').value=localStorage.getItem('sp_draft')||'';
-$('#paste').oninput=()=>localStorage.setItem('sp_draft',$('#paste').value);
-
 // ---------- tetapan ----------
 $('#sTok').value=S.tok;$('#sOwn').value=S.own;$('#sRepo').value=S.repo;
 $('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));loadWeek()};
@@ -368,13 +307,13 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  renderWeek();renderSet();fillDaySel();
+  renderWeek();renderSet();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('fg_lang',LANG);applyLang()});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+b.dataset.t));
-  if(b.dataset.t==='paste')fillDaySel();if(b.dataset.t==='week')renderWeek();
+  if(b.dataset.t==='week')renderWeek();
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 applyLang();loadWeek();
