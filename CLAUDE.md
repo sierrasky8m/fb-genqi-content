@@ -94,7 +94,7 @@ Kawasan sasaran: radius 20 km dari Eco Majestic, Semenyih.
 - Semakan (app & Claude): setiap bahagian ≤500 aksara (code point), ≤5 link, slot Affiliate wajib link Shopee. Tak lulus = jangan post.
 - Data: `fb-genqi-data/shopee/days/<YYYY-MM-DD>.json` = `{date, slots:{"HH:MM":{kind:"A"|"O", parts:[main,c1,c2], status:"Belum"|"Dah post"|"Gagal", posted:<bilangan bahagian berjaya 0-3>, url, postedAt, note, updatedAt}}}`. Token sama (`fg_set`). Cache `sp_cache`, draf tampal `sp_draft`.
 - App tak benarkan ubah slot yang `status:"Dah post"` atau `posted>0`.
-- Claude post: teks 100% sama (jangan ubah ejaan/emoji/link). Semak profil aktif = Setup Padu. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Kemas kini `posted` selepas setiap bahagian; gagal = berhenti, jangan post semula bahagian yang berjaya. Jangan bertembung dengan run FB Page (9:00/13:00/20:30) dalam Chrome yang sama — tunggu siap.
+- Claude post: teks 100% sama (jangan ubah ejaan/emoji/link). Guna profil Chrome khas Setup Padu (extension Claude sendiri, Browser 2) dan semak profil = @setuppadu; selepas itu select_browser balik ke Browser 1 (Sierra Wellness). Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Kemas kini `posted` selepas setiap bahagian; gagal = berhenti, jangan post semula bahagian yang berjaya. Jangan bertembung dengan run FB Page (9:00/13:00/20:30) dalam Chrome yang sama — tunggu siap.
 
 ## Tech stack
 HTML + CSS + vanilla JS dalam `index.html`. GitHub REST API. Hosting: GitHub Pages.
@@ -126,6 +126,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 28 / Shopee v2. Teks "Cara Claude post" ikut profil Chrome khas Setup Padu (Browser 2). Fail: shopee/index.html, sw.js (fg-v28), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 27 / Shopee v1. App baru `shopee/` (jadual 7×10 slot, tampal + semak, editor slot). Fail: shopee/index.html, shopee/manifest.webmanifest, sw.js (fg-v27), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 26 / CRM v5. Medan Kawasan (dropdown, pilihan di Tetapan, tapis di Senarai & Hantar). Fail: crm/index.html, sw.js (fg-v26), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 25 / CRM v4. Baiki: ubah dalam Senarai kini kemas kini "Baru ditambah" & Hantar. Tambah medan Last conversation (dropdown, pilihan di Tetapan, tapis di Hantar). Fail: crm/index.html, sw.js (fg-v25), index.html (VERSION), CLAUDE.md.

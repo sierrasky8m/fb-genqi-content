@@ -134,7 +134,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 1;
+const VERSION = 2;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
@@ -157,7 +157,7 @@ saveN:n=>'Simpan '+n+' thread ke jadual',saved:'Disimpan',saving:'Menyimpan…',
 edit:'Ubah',del:'Kosongkan slot',delQ:'Kosongkan slot ini?',cancel:'Tutup',save:'Simpan',locked:'Slot ini sudah mula dipost — tak boleh diubah.',
 postedAt:'Dipost',link:'Buka post',note:'Nota',
 slotH:'Slot harian',slotHint:'Waktu Malaysia. 8:30 & 10:50 malam dianjak supaya jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Satu hari: 4 Affiliate + 6 Organik.',
-ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Buka threads.com, pastikan profil aktif ialah <b>Setup Padu</b> (tukar jika perlu).<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Tukar balik profil ke <b>Sierra Wellness</b>.<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
+ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Guna tetingkap Chrome khas Setup Padu sahaja, buka threads.com dan pastikan profil ialah <b>@setuppadu</b>. Bukan Setup Padu = tak post.<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Kembali ke tetingkap Chrome <b>Sierra Wellness</b> (Sierra Wellness tak terusik).<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
 en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nPaste:'Paste',nSet:'Settings',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
@@ -175,7 +175,7 @@ saveN:n=>'Save '+n+' thread(s) to the schedule',saved:'Saved',saving:'Saving…'
 edit:'Edit',del:'Clear slot',delQ:'Clear this slot?',cancel:'Close',save:'Save',locked:'This slot has started posting — it cannot be changed.',
 postedAt:'Posted',link:'Open post',note:'Note',
 slotH:'Daily slots',slotHint:'Malaysia time. 8:30 & 10:50 pm are shifted to keep at least 30 minutes from Sierra Wellness posts (even hours). Each day: 4 Affiliate + 6 Organic.',
-ruleH:'How Claude posts',rules:'1. Re-check: each part ≤500 chars, ≤5 links, Affiliate slots must have a Shopee link. Failing = not posted, marked Failed.<br>2. Open threads.com, make sure the active profile is <b>Setup Padu</b> (switch if needed).<br>3. Main post → reply Comment 1 → reply to Comment 1 with Comment 2. Text 100% as given.<br>4. Switch the profile back to <b>Sierra Wellness</b>.<br>5. Status & link are updated here. Failure midway: stop; parts already posted are not posted again.',
+ruleH:'How Claude posts',rules:'1. Re-check: each part ≤500 chars, ≤5 links, Affiliate slots must have a Shopee link. Failing = not posted, marked Failed.<br>2. Use only the dedicated Setup Padu Chrome window, open threads.com and make sure the profile is <b>@setuppadu</b>. Not Setup Padu = no post.<br>3. Main post → reply Comment 1 → reply to Comment 1 with Comment 2. Text 100% as given.<br>4. Go back to the <b>Sierra Wellness</b> Chrome window (Sierra Wellness is untouched).<br>5. Status & link are updated here. Failure midway: stop; parts already posted are not posted again.',
 setH:'GitHub connection',setHint:'Same token as the FB Content / Customers app. Data is in the private repo fb-genqi-data (folder shopee/).',reload:'Reload',needSet:'Enter the token in Settings',err:'Error: '}};
 let LANG=localStorage.getItem('fg_lang')||'ms';
 function t(k,...a){const v=I[LANG][k]!==undefined?I[LANG][k]:I.ms[k];return typeof v==='function'?v(...a):v}
