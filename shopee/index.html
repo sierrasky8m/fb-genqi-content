@@ -142,9 +142,9 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 12;
+const VERSION = 13;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
-const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
+const SLOTS=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const NA=SLOTS.filter(s=>s.k==='A').length,NO=SLOTS.length-NA;
 const MAXC=500, MAXL=5, DIR='shopee/days/';
 
