@@ -50,7 +50,6 @@ nav button.on{color:var(--o)}
 .slot .bd{flex:1;min-width:0}
 .slot .pv{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .slot.empty{border-style:dashed}
-#prodEdit{scroll-margin-top:90px}
 .prod{display:inline-block;font-size:12px;font-weight:600;color:var(--o);margin-top:3px}
 .pi{border-bottom:1px solid var(--bd);padding:8px 0;display:flex;gap:8px;align-items:flex-start}.pi:last-child{border:0}.pi .bd{flex:1;min-width:0}.pi small{color:var(--mut);font-size:12px;display:block;word-break:break-all}
 .pr{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;margin-bottom:6px}.pr b{font-size:13px}.pr select{padding:6px;font-size:13px}.pday{font-weight:700;font-size:13px;margin:10px 0 4px}
@@ -98,7 +97,6 @@ a{color:var(--o)}
     <div class="card">
       <div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="prodH"></h2><button class="btn sec sm" id="bNewProd" style="flex:none" data-i="newProd"></button></div>
       <p class="hint" data-i="prodHint"></p>
-      <div id="prodEdit"></div>
       <input id="pq" data-ip="prodSearch" style="margin-bottom:8px">
       <div id="prodList"></div>
     </div>
@@ -141,7 +139,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 7;
+const VERSION = 8;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 const SLOTS=[['07:00','A'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['17:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
 const MAXC=500, MAXL=5, DIR='shopee/days/';
@@ -295,6 +293,7 @@ $('#wNext').onclick=()=>{WK=addD(WK,7);renderWeek();loadWeek()};
 
 // ---------- editor slot ----------
 function openEd(d,tm){
+  $('#edBody').dataset.k='';PED=null;
   const kind=SLOTS.find(s=>s.t===tm).k,x=(DAYS[d]||{slots:{}}).slots[tm],lock=x&&(x.status==='Dah post'||x.posted>0);
   const parts=x?x.parts:['','',''],di=(new Date(d+'T00:00:00').getDay()+6)%7;
   $('#edBody').innerHTML=`<div class="row" style="margin-bottom:6px"><h2 style="margin:0">${t('daysL')[di]} ${dmy(d)} · ${tm} <span class="kind ${kind}">${t(kind)}</span>${stBadge(x)}</h2><button class="btn sec sm" id="eX" style="flex:none">${t('cancel')}</button></div>
@@ -316,7 +315,7 @@ function openEd(d,tm){
   if(x)$('#eDel').onclick=async()=>{if(!confirm(t('delQ')))return;try{await saveDay(d,{[tm]:null},'Shopee: kosongkan '+d+' '+tm);closeEd();renderWeek()}catch(e){toast(t('err')+e.message,5000)}};
 }
 function closeEd(){$('#ed').classList.remove('on')}
-$('#ed').onclick=e=>{if(e.target.id==='ed')closeEd()};
+$('#ed').onclick=e=>{if(e.target.id==='ed'){closeEd();PED=null;$('#edBody').dataset.k=''}};
 
 // ---------- produk & rancangan ----------
 // shopee/products.json = [{id,name,link,cat,com,note,createdAt,updatedAt}]
@@ -353,13 +352,14 @@ function renderProd(){
   $('#prodList').innerHTML=L.length?L.map(p=>`<div class="pi"><div class="bd"><b>${esc(p.name)}</b>${p.cat?` <span class="kind O">${esc(p.cat)}</span>`:''}${p.com?` <span class="kind A">${esc(p.com)}%</span>`:''}
     ${p.link?`<small><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}<small>${t('usedN',usedCount(p.id))}</small></div>
     <button class="btn sm" data-c="${p.id}" style="flex:none">${t('copy')}</button><button class="btn sec sm" data-e="${p.id}" style="flex:none">${t('edit')}</button></div>`).join(''):`<p class="hint">${t('noProd')}</p>`;
-  document.querySelectorAll('#prodList [data-e]').forEach(b=>b.onclick=()=>{PED=b.dataset.e;renderPE();showPE()});
+  document.querySelectorAll('#prodList [data-e]').forEach(b=>b.onclick=()=>{PED=b.dataset.e;renderPE()});
   document.querySelectorAll('#prodList [data-c]').forEach(b=>b.onclick=()=>{const p=P.data.find(x=>x.id===b.dataset.c);copyTxt(p.link||p.name);toast(p.link?t('copiedL'):t('copiedN'))});
 }
 function renderPE(){
-  if(PED===null){$('#prodEdit').innerHTML='';return}
+  if(PED===null){if($('#edBody').dataset.k==='p'){closeEd();$('#edBody').dataset.k=''}return}
   const p=P.data.find(x=>x.id===PED)||{};
-  $('#prodEdit').innerHTML=`<div class="card" style="background:#fffaf8"><label>${t('pName')}</label><input id="eN" value="${esc(p.name||'')}">
+  $('#edBody').dataset.k='p';$('#ed').classList.add('on');$('#edBody').scrollTop=0;
+  $('#edBody').innerHTML=`<h2>${esc(p.name||t('newProd'))}</h2><div class="card"><label>${t('pName')}</label><input id="eN" value="${esc(p.name||'')}">
     <label>${t('pLink')}</label><input id="eL" inputmode="url" value="${esc(p.link||'')}">
     <div class="row"><div><label>${t('pCat')}</label><input id="eC" value="${esc(p.cat||'')}"></div><div><label>${t('pCom')}</label><input id="eM" inputmode="decimal" value="${esc(p.com||'')}"></div></div>
     <label>${t('pNote')}</label><textarea id="eT" style="min-height:60px">${esc(p.note||'')}</textarea>
@@ -384,8 +384,7 @@ function renderPlan(){
     savePL('Shopee: rancangan '+d+' '+e.dataset.t);renderPlan();renderProd();renderWeek()});
 }
 $('#pq').oninput=renderProd;
-$('#bNewProd').onclick=()=>{PED='';renderPE();showPE()};
-function showPE(){const e=$('#prodEdit');if(e.firstElementChild){e.scrollIntoView({block:'start'});setTimeout(()=>{const n=$('#eN');if(n)n.focus({preventScroll:true})},300)}}
+$('#bNewProd').onclick=()=>{PED='';renderPE()};
 $('#pPrev').onclick=()=>{PWK=addD(PWK,-7);renderPlan()};
 $('#pNext').onclick=()=>{PWK=addD(PWK,7);renderPlan()};
 $('#bCopyPlan').onclick=()=>{if(!confirm(t('copyQ')))return;for(let i=0;i<7;i++){const src=PL.data[addD(PWK,i-7)];const d=addD(PWK,i);if(src&&Object.keys(src).length)PL.data[d]={...src};else delete PL.data[d]}

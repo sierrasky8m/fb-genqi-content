@@ -127,6 +127,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-12: Versi 34 / Shopee v8. Borang Ubah/+ Produk kini dalam bottom sheet (`#ed`, sama dengan editor slot) — skrol tak cukup untuk produk di bawah senarai. Fail: shopee/index.html, sw.js (fg-v34), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 33 / Shopee v7. Baiki: tekan Ubah/+ Produk kini skrol ke borang edit (dulu borang keluar di atas senarai, luar skrin). Fail: shopee/index.html, sw.js (fg-v33), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 32 / Shopee v6. Tajuk "Senarai produk (N)" tunjuk jumlah produk; tiada had bilangan produk (Faizal mahu unlimited). Fail: shopee/index.html, sw.js (fg-v32), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 31 / Shopee v5. Butang Salin (link produk) sebelah Ubah dalam senarai produk. Fail: shopee/index.html, sw.js (fg-v31), index.html (VERSION), CLAUDE.md.
