@@ -141,7 +141,7 @@ async function refreshThreadsToken(env, log) {
 
 // ---------- FB Page ----------
 async function postPage(env, p) {
-  const v = env.GRAPH_VER || 'v24.0';
+  const v = env.GRAPH_VER || 'v27.0';
   const base = `https://graph.facebook.com/${v}/${env.FB_PAGE_ID}`;
   let msg = String(p.text || '').trim();
   if (p.hashtag && !msg.includes(p.hashtag)) msg += '\n\n' + p.hashtag;
