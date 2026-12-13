@@ -61,7 +61,7 @@ async function syncIndex(env, log) {
   const idx = (await env.KV.get('idx', 'json')) || {};
   const tree = await gh(env, `git/trees/${env.BRANCH}:posts`);
   if (!tree.ok) { log.push('tree ' + tree.status); return idx; }
-  const files = (await tree.json()).tree.filter(f => f.type === 'blob' && f.path.endsWith('.json'));
+  const files = (await tree.json()).tree.filter(f => f.type === 'blob' && f.path.endsWith('.json')).map(f => ({ ...f, path: 'posts/' + f.path }));
   const live = new Set(files.map(f => f.path));
   let changed = false, n = 0;
   for (const k of Object.keys(idx)) if (!live.has(k)) { delete idx[k]; changed = true; }
