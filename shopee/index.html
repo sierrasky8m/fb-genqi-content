@@ -36,7 +36,10 @@ textarea{min-height:90px;resize:vertical;font-size:14px}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
-.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.r3 input,.r3 select{padding:8px 6px;font-size:14px;min-width:0;width:100%}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.r3>div{min-width:0}
+.r3 input,.r3 select{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;margin:0;padding:0 10px;font-size:16px;line-height:44px;text-align:left;border:1px solid var(--bd);border-radius:10px;background:#fff;color:inherit}
+.r3 select{background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 15px) 19px,calc(100% - 10px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+.r3 input::-webkit-date-and-time-value{text-align:left;margin:0}.r3 input::-webkit-datetime-edit{padding:0}
 .ctc{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;background:#efe7ff;color:#5b3cc4;margin-left:4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;background:none;border:0;padding:12px 0;font:inherit;font-size:13px;font-weight:600;color:var(--mut)}
@@ -146,7 +149,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 18;
+const VERSION = 19;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 // Templat slot: shopee/slots.json = [{t:"HH:MM",k:"A"|"O"}] (ubah di Tetapan). Setiap hari boleh ubah waktu/jenis slot sendiri dalam editor slot.
 const SLOTS0=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
@@ -417,7 +420,11 @@ Teks untuk ViralKaya MESTI mengandungi:
 6. Nada & gaya — santai macam borak dengan kawan, BM Malaysia, boleh guna singkatan biasa (tk, dh, je, sbb), ayat pendek, tiada hashtag.
 7. Ulang larangan di atas dalam teks supaya ViralKaya patuh.
 
-FORMAT JAWAPAN: Beri HANYA teks akhir itu dalam satu blok (lebih kurang 120–200 patah perkataan), sedia untuk ditampal. Jangan tulis skrip penuh, jangan tambah penerangan lain.`;
+FORMAT JAWAPAN (WAJIB):
+- Letak teks akhir itu di dalam SATU code block sahaja (mula dengan \`\`\`text dan tutup dengan \`\`\`), supaya aku boleh tekan butang "Copy" ChatGPT terus.
+- Dalam code block: HANYA teks untuk ViralKaya (lebih kurang 120–200 patah perkataan). Jangan letak tajuk, label "Jawapan", nota atau tanda petik di dalamnya.
+- Di luar code block: jangan tulis apa-apa langsung — tiada pengenalan, tiada penjelasan, tiada soalan susulan.
+- Jangan tulis skrip penuh.`;
 }
 
 // ---------- paparan jadual ----------

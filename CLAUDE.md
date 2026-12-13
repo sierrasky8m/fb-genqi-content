@@ -140,6 +140,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-14: Versi 45 / Shopee v19. Prompt ChatGPT: jawapan dalam SATU code block (butang Copy ChatGPT). Kotak Waktu/Jenis/Konten sama saiz (appearance:none, 44px). Fail: shopee/index.html, sw.js (fg-v45), index.html (VERSION), CLAUDE.md.
 - 2026-12-14: Versi 44 / Shopee v18. Jenis konten SC/AW/CD/CV + butang Salin prompt ChatGPT dalam editor slot. Fail: shopee/index.html, sw.js (fg-v44), index.html (VERSION), CLAUDE.md.
 - 2026-12-13: Versi 43 / Shopee v17. Rawak: Affiliate tak boleh bersebelahan. Fail: shopee/index.html, sw.js (fg-v43), index.html (VERSION), CLAUDE.md.
 - 2026-12-13: Versi 42 / Shopee v16. Butang Rawak waktu & kedudukan Affiliate/Organik untuk 7 hari (day.layout). Fail: shopee/index.html, sw.js (fg-v42), index.html (VERSION), CLAUDE.md.
