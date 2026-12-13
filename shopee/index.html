@@ -115,8 +115,9 @@ a{color:var(--o)}
   <section class="tab" id="t-set">
     <div class="card">
       <h2 data-i="slotH"></h2>
-      <p class="hint" data-i="slotHint"></p>
+      <p class="hint" id="slotHint"></p>
       <table id="slotTbl"></table>
+      <div class="row" style="margin-top:10px"><button class="btn sec" id="bSlotAdd" data-i="addSlot"></button><button class="btn sec" id="bSlotReset" data-i="resetSlots"></button><button class="btn" id="bSlotSave" data-i="saveSlots"></button></div>
     </div>
     <div class="card">
       <h2 data-i="ruleH"></h2>
@@ -142,15 +143,23 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 13;
+const VERSION = 14;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
-const SLOTS=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
-const NA=SLOTS.filter(s=>s.k==='A').length,NO=SLOTS.length-NA;
+// Templat slot: shopee/slots.json = [{t:"HH:MM",k:"A"|"O"}] (ubah di Tetapan). Setiap hari boleh ubah waktu/jenis slot sendiri dalam editor slot.
+const SLOTS0=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
+let SLOTS=JSON.parse(localStorage.getItem('sp_slots')||'null')||SLOTS0, SLSHA=null;
+const NA=()=>SLOTS.filter(s=>s.k==='A').length,NO=()=>SLOTS.length-NA();
+const TMRE=/^([01]\d|2[0-3]):[0-5]\d$/;
+// slot sesuatu hari = templat + slot yang ada dalam fail hari itu (jenis ikut fail)
+function daySlots(d){const m=new Map(SLOTS.map(s=>[s.t,{t:s.t,k:s.k}]));const sl=(DAYS[d]||{}).slots||{};
+  for(const tm in sl)m.set(tm,{t:tm,k:sl[tm].kind==='A'?'A':'O'});return [...m.values()].sort((a,b)=>a.t.localeCompare(b.t))}
+// amaran jika < 30 minit dari post Sierra Wellness (jam genap 8 pagi–10 malam)
+function nearSW(tm){const [h,m]=tm.split(':').map(Number),x=h*60+m;for(let e=8;e<=22;e+=2)if(Math.abs(x-e*60)<30)return true;return false}
 const MAXC=500, MAXL=5, DIR='shopee/days/';
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',copyLink:'Salin link',noPlan:'Belum pilih produk untuk slot ini (tab Produk → rancangan mingguan).',delProd:'Padam',copy:'Salin',copiedL:'Link disalin — tampal di ViralKaya',copiedN:'Tiada link — nama produk disalin',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',planHint:'Pilih produk untuk setiap slot Affiliate ('+NA+' sehari, '+NA*7+' seminggu). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
+ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',copyLink:'Salin link',noPlan:'Belum pilih produk untuk slot ini (tab Produk → rancangan mingguan).',delProd:'Padam',copy:'Salin',copiedL:'Link disalin — tampal di ViralKaya',copiedN:'Tiada link — nama produk disalin',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',planHint:()=>'Pilih produk untuk setiap slot Affiliate ('+NA()+' sehari, '+NA()*7+' seminggu). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
 days:['Isn','Sel','Rab','Kha','Jum','Sab','Aha'],daysL:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
 A:'Affiliate',O:'Organik',empty:'Kosong — tekan untuk isi',Belum:'Menunggu',Dah:'Dah post',Gagal:'Gagal',
 sumN:(f,n)=>f+'/'+n+' terisi',sumP:n=>n+' dah post',sumF:n=>n+' gagal',
@@ -163,10 +172,10 @@ allOk:n=>'Semua '+n+' thread lulus semakan.',badN:n=>n+' thread tak lulus — be
 saveN:n=>'Simpan '+n+' thread ke jadual',saved:'Disimpan',saving:'Menyimpan…',
 edit:'Ubah',del:'Kosongkan slot',delQ:'Kosongkan slot ini?',cancel:'Tutup',save:'Simpan',locked:'Slot ini sudah mula dipost — tak boleh diubah.',
 postedAt:'Dipost',link:'Buka post',note:'Nota',
-slotH:'Slot harian',slotHint:'Waktu Malaysia. 8:30 & 10:50 malam dianjak supaya jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Satu hari: '+NA+' Affiliate + '+NO+' Organik.',
-ruleH:'Cara Claude post',rules:'1. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>2. Guna tetingkap Chrome khas Setup Padu sahaja, buka threads.com dan pastikan profil ialah <b>@setuppadu</b>. Bukan Setup Padu = tak post.<br>3. Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2. Teks 100% sama, tiada ubah.<br>4. Kembali ke tetingkap Chrome <b>Sierra Wellness</b> (Sierra Wellness tak terusik).<br>5. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
+slotH:'Slot harian',slotHint:()=>'Waktu Malaysia. Templat ini dipakai untuk semua hari. Jaga jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Sekarang: '+NA()+' Affiliate + '+NO()+' Organik. Slot yang dah berisi tak berpindah bila templat diubah — ubah dalam editor slot hari itu.',addSlot:'+ Slot',saveSlots:'Simpan templat',resetSlots:'Asal',tmBad:'Waktu tak sah',tmDup:t=>'Waktu '+t+' berulang',tmTakenQ:t=>'Slot '+t+' dah ada isi. Ganti?',tmPosted:t=>'Slot '+t+' dah dipost — pilih waktu lain',swWarn:'⚠ kurang 30 minit dari post Sierra Wellness',slotTime:'Waktu',slotKind:'Jenis',kindChg:'Waktu & jenis boleh ditukar untuk hari ini sahaja.',noSlots:'Sekurang-kurangnya satu slot',delSlot:'Buang',
+ruleH:'Cara post (automatik)',rules:'1. Worker semak setiap 10 minit dan post slot yang status Belum bila sampai waktunya (lewat lebih 3 jam = dilangkau).<br>2. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>3. Post ke <b>@setuppadu</b> sahaja: Post utama → Komen 1 → Komen 2 (reply berantai). Teks 100% sama.<br>4. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
-en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',copyLink:'Copy link',noPlan:'No product chosen for this slot yet (Products tab → weekly plan).',delProd:'Delete',copy:'Copy',copiedL:'Link copied — paste it in ViralKaya',copiedN:'No link — product name copied',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',planHint:'Pick a product for each Affiliate slot ('+NA+' a day, '+NA*7+' a week). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
+en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',copyLink:'Copy link',noPlan:'No product chosen for this slot yet (Products tab → weekly plan).',delProd:'Delete',copy:'Copy',copiedL:'Link copied — paste it in ViralKaya',copiedN:'No link — product name copied',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',planHint:()=>'Pick a product for each Affiliate slot ('+NA()+' a day, '+NA()*7+' a week). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 A:'Affiliate',O:'Organic',empty:'Empty — tap to fill',Belum:'Queued',Dah:'Posted',Gagal:'Failed',
 sumN:(f,n)=>f+'/'+n+' filled',sumP:n=>n+' posted',sumF:n=>n+' failed',
@@ -179,8 +188,8 @@ allOk:n=>'All '+n+' threads passed.',badN:n=>n+' thread(s) failed — fix them i
 saveN:n=>'Save '+n+' thread(s) to the schedule',saved:'Saved',saving:'Saving…',
 edit:'Edit',del:'Clear slot',delQ:'Clear this slot?',cancel:'Close',save:'Save',locked:'This slot has started posting — it cannot be changed.',
 postedAt:'Posted',link:'Open post',note:'Note',
-slotH:'Daily slots',slotHint:'Malaysia time. 8:30 & 10:50 pm are shifted to keep at least 30 minutes from Sierra Wellness posts (even hours). Each day: '+NA+' Affiliate + '+NO+' Organic.',
-ruleH:'How Claude posts',rules:'1. Re-check: each part ≤500 chars, ≤5 links, Affiliate slots must have a Shopee link. Failing = not posted, marked Failed.<br>2. Use only the dedicated Setup Padu Chrome window, open threads.com and make sure the profile is <b>@setuppadu</b>. Not Setup Padu = no post.<br>3. Main post → reply Comment 1 → reply to Comment 1 with Comment 2. Text 100% as given.<br>4. Go back to the <b>Sierra Wellness</b> Chrome window (Sierra Wellness is untouched).<br>5. Status & link are updated here. Failure midway: stop; parts already posted are not posted again.',
+slotH:'Daily slots',slotHint:()=>'Malaysia time. This template is used for every day. Keep at least 30 minutes from Sierra Wellness posts (even hours). Now: '+NA()+' Affiliate + '+NO()+' Organic. Filled slots do not move when the template changes — change them in that day\'s slot editor.',addSlot:'+ Slot',saveSlots:'Save template',resetSlots:'Default',tmBad:'Invalid time',tmDup:t=>'Time '+t+' is repeated',tmTakenQ:t=>'Slot '+t+' already has content. Replace it?',tmPosted:t=>'Slot '+t+' was already posted — pick another time',swWarn:'⚠ less than 30 minutes from a Sierra Wellness post',slotTime:'Time',slotKind:'Type',kindChg:'Time & type can be changed for this day only.',noSlots:'At least one slot',delSlot:'Remove',
+ruleH:'How posting works (automatic)',rules:'1. The Worker checks every 10 minutes and posts Queued slots once their time arrives (more than 3 hours late = skipped).<br>2. Re-check: each part ≤500 chars, ≤5 links, Affiliate slots must have a Shopee link. Failing = not posted, marked Failed.<br>3. Posts only to <b>@setuppadu</b>: Main post → Comment 1 → Comment 2 (chained replies). Text 100% as given.<br>4. Status & link are updated here. Failure midway: stop; parts already posted are not posted again.',
 setH:'GitHub connection',setHint:'Same token as the FB Content / Customers app. Data is in the private repo fb-genqi-data (folder shopee/).',reload:'Reload',needSet:'Enter the token in Settings',err:'Error: '}};
 let LANG=localStorage.getItem('fg_lang')||'ms';
 function t(k,...a){const v=I[LANG][k]!==undefined?I[LANG][k]:I.ms[k];return typeof v==='function'?v(...a):v}
@@ -283,11 +292,11 @@ function stBadge(s){if(!s)return '';const c=s.status==='Dah post'?'ok':s.status;
 function renderWeek(){
   $('#wLbl').textContent=dmy(WK)+' – '+dmy(addD(WK,6));
   $('#days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(WK,i),n=Object.keys((DAYS[d]||{}).slots||{}).length;
-    return `<button data-d="${i}" class="${i===DAY?'on':''}"><b>${t('days')[i]}</b>${d.slice(8)}<br><small>${n}/${SLOTS.length}</small></button>`}).join('');
+    return `<button data-d="${i}" class="${i===DAY?'on':''}"><b>${t('days')[i]}</b>${d.slice(8)}<br><small>${n}/${daySlots(d).length}</small></button>`}).join('');
   document.querySelectorAll('#days button').forEach(b=>b.onclick=()=>{DAY=+b.dataset.d;renderWeek()});
   const d=addD(WK,DAY),sl=(DAYS[d]||{}).slots||{},v=Object.values(sl);
-  $('#daySum').innerHTML=`<span>${t('daysL')[DAY]} ${dmy(d)}</span><span>${t('sumN',v.length,SLOTS.length)}</span><span>${t('sumP',v.filter(x=>x.status==='Dah post').length)}</span>`+(v.some(x=>x.status==='Gagal')?`<span style="color:var(--red)">${t('sumF',v.filter(x=>x.status==='Gagal').length)}</span>`:'');
-  $('#slots').innerHTML=SLOTS.map(s=>{const x=sl[s.t];
+  $('#daySum').innerHTML=`<span>${t('daysL')[DAY]} ${dmy(d)}</span><span>${t('sumN',v.length,daySlots(d).length)}</span><span>${t('sumP',v.filter(x=>x.status==='Dah post').length)}</span>`+(v.some(x=>x.status==='Gagal')?`<span style="color:var(--red)">${t('sumF',v.filter(x=>x.status==='Gagal').length)}</span>`:'');
+  $('#slots').innerHTML=daySlots(d).map(s=>{const x=sl[s.t];
     return `<div class="slot ${x?'':'empty'}" data-t="${s.t}"><div class="tm">${s.t}</div><div class="bd"><span class="kind ${s.k}">${t(s.k)}</span>${stBadge(x)}
       <div class="pv">${x?esc((x.parts[0]||'').split('\n')[0]):t('empty')}</div>${s.k==='A'&&prodOf(d,s.t)?`<div class="prod">🛍 ${esc(prodOf(d,s.t).name)}</div>`:''}</div></div>`}).join('');
   document.querySelectorAll('#slots .slot').forEach(e=>e.onclick=()=>openEd(d,e.dataset.t));
@@ -298,10 +307,11 @@ $('#wNext').onclick=()=>{WK=addD(WK,7);renderWeek();loadWeek()};
 // ---------- editor slot ----------
 function openEd(d,tm){
   $('#edBody').dataset.k='';PED=null;
-  const kind=SLOTS.find(s=>s.t===tm).k,x=(DAYS[d]||{slots:{}}).slots[tm],lock=x&&(x.status==='Dah post'||x.posted>0);
+  let kind=daySlots(d).find(s=>s.t===tm).k;const x=(DAYS[d]||{slots:{}}).slots[tm],lock=x&&(x.status==='Dah post'||x.posted>0);
   const parts=x?x.parts:['','',''],di=(new Date(d+'T00:00:00').getDay()+6)%7;
   $('#edBody').innerHTML=`<div class="row" style="margin-bottom:6px"><h2 style="margin:0">${t('daysL')[di]} ${dmy(d)} · ${tm} <span class="kind ${kind}">${t(kind)}</span>${stBadge(x)}</h2><button class="btn sec sm" id="eX" style="flex:none">${t('cancel')}</button></div>
     ${lock?`<div class="oks">${t('locked')}${x.postedAt?'<br>'+t('postedAt')+': '+esc(new Date(x.postedAt).toLocaleString()):''}${x.url?`<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${t('link')}</a>`:''}</div>`:''}
+    ${lock?'':`<div class="row" style="margin-bottom:4px"><div><label>${t('slotTime')}</label><input type="time" id="eTm" value="${tm}" step="60"></div><div><label>${t('slotKind')}</label><select id="eKd"><option value="O" ${kind==='O'?'selected':''}>${t('O')}</option><option value="A" ${kind==='A'?'selected':''}>${t('A')}</option></select></div></div><p class="hint" id="eTmH" style="margin:0 0 6px">${t('kindChg')}</p>`}
     ${x&&x.note?`<div class="errs">${t('note')}: ${esc(x.note)}</div>`:''}
     ${[0,1,2].map(i=>`<div class="part"><label>${PN()[i]} <span class="cnt" id="c${i}"></span></label><textarea id="p${i}" ${lock?'readonly':''}>${esc(parts[i]||'')}</textarea></div>`).join('')}
     <div id="eChk"></div>
@@ -310,13 +320,23 @@ function openEd(d,tm){
   $('#ed').classList.add('on');
   const get=()=>[0,1,2].map(i=>$('#p'+i).value);
   const upd=()=>{const p=get();p.forEach((v,i)=>{const n=cc(v),l=nLinks(v),e=$('#c'+i);e.textContent=n+'/500 '+t('chars')+' · '+l+' '+t('links');e.classList.toggle('bad',n>MAXC||l>MAXL)});
-    const er=checkThread(p,kind);$('#eChk').innerHTML=er.length?`<div class="errs">${er.map(esc).join('\n')}</div>`:'';return er};
-  [0,1,2].forEach(i=>$('#p'+i).oninput=upd);upd();
+    const er=checkThread(p,kind);if(!lock&&!TMRE.test($('#eTm').value))er.push(t('tmBad'));$('#eChk').innerHTML=er.length?`<div class="errs">${er.map(esc).join('\n')}</div>`:'';return er};
+  [0,1,2].forEach(i=>$('#p'+i).oninput=upd);
+  if(!lock){$('#eKd').onchange=()=>{kind=$('#eKd').value;upd()};
+    const tmH=()=>{const v=$('#eTm').value,w=TMRE.test(v)&&nearSW(v);$('#eTmH').textContent=w?t('swWarn'):t('kindChg');$('#eTmH').style.color=w?'var(--red)':'';upd()};
+    $('#eTm').oninput=tmH;$('#eTm').onchange=tmH;tmH()}else upd();
   if($('#eCopy'))$('#eCopy').onclick=()=>{const pr=prodOf(d,tm);copyTxt(pr.link||pr.name);toast(pr.link?t('copiedL'):t('copiedN'))};
   $('#eX').onclick=closeEd;
   if(lock)return;
-  $('#eSave').onclick=async()=>{if(upd().length)return;const b=$('#eSave');b.disabled=true;b.textContent=t('saving');
-    try{await saveDay(d,{[tm]:{kind,parts:get(),status:'Belum',posted:0,url:'',postedAt:'',note:'',updatedAt:now()}},'Shopee: isi slot '+d+' '+tm);toast(t('saved'));closeEd();renderWeek()}
+  $('#eSave').onclick=async()=>{if(upd().length)return;const nt=$('#eTm').value,cur=(DAYS[d]||{slots:{}}).slots;
+    if(nt!==tm&&cur[nt]){const o=cur[nt];if(o.status==='Dah post'||o.posted>0)return toast(t('tmPosted',nt),4000);if(!confirm(t('tmTakenQ',nt)))return}
+    const b=$('#eSave');b.disabled=true;b.textContent=t('saving');
+    const ch={[nt]:{kind,parts:get(),status:'Belum',posted:0,url:'',postedAt:'',note:'',updatedAt:now()}};if(nt!==tm&&x)ch[tm]=null;
+    try{await saveDay(d,ch,'Shopee: isi slot '+d+' '+nt+(nt!==tm?' (dari '+tm+')':''));
+      const pl=PL.data[d]||{};let pc=false; // produk rancangan ikut slot
+      if(nt!==tm&&pl[tm]&&kind==='A'){pl[nt]=pl[tm];delete pl[tm];pc=true}else if(kind==='O'&&pl[nt]){delete pl[nt];pc=true}
+      if(pc){PL.data[d]=pl;savePL('Shopee: rancangan ikut slot '+d+' '+nt)}
+      toast(t('saved'));closeEd();renderWeek();renderPlan()}
     catch(e){toast(t('err')+e.message,5000);b.disabled=false;b.textContent=t('save')}};
   if(x)$('#eDel').onclick=async()=>{if(!confirm(t('delQ')))return;try{await saveDay(d,{[tm]:null},'Shopee: kosongkan '+d+' '+tm);closeEd();renderWeek()}catch(e){toast(t('err')+e.message,5000)}};
 }
@@ -378,13 +398,13 @@ function renderPE(){
     let ch=false;for(const d in PL.data)for(const tm in PL.data[d])if(PL.data[d][tm]===p.id){delete PL.data[d][tm];ch=true}
     saveP('Shopee: padam produk');if(ch)savePL('Shopee: rancangan (produk dipadam)');PED=null;renderPE();renderProd();renderPlan();renderWeek()};
 }
-const AS=()=>SLOTS.filter(s=>s.k==='A');
+const AS=d=>daySlots(d).filter(s=>s.k==='A');
 function renderPlan(){
   $('#pLbl').textContent=dmy(PWK)+' – '+dmy(addD(PWK,6));
   const opts=sel=>`<option value="">${t('none0')}</option>`+[...P.data].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
-  let f=0;
-  $('#plan').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(PWK,i);return `<div class="pday">${t('daysL')[i]} ${dmy(d)}</div>`+AS().map(s=>{const v=(PL.data[d]||{})[s.t]||'';if(v)f++;
-    return `<div class="pr"><b>${s.t}</b><select data-d="${d}" data-t="${s.t}">${opts(v)}</select></div>`}).join('')}).join('')+`<p class="hint">${t('planN',f,AS().length*7)}</p>`;
+  let f=0,tot=0;
+  $('#plan').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(PWK,i);tot+=AS(d).length;return `<div class="pday">${t('daysL')[i]} ${dmy(d)}</div>`+AS(d).map(s=>{const v=(PL.data[d]||{})[s.t]||'';if(v)f++;
+    return `<div class="pr"><b>${s.t}</b><select data-d="${d}" data-t="${s.t}">${opts(v)}</select></div>`}).join('')}).join('')+`<p class="hint">${t('planN',f,tot)}</p>`;
   document.querySelectorAll('#plan select').forEach(e=>e.onchange=()=>{const d=e.dataset.d;PL.data[d]=PL.data[d]||{};if(e.value)PL.data[d][e.dataset.t]=e.value;else delete PL.data[d][e.dataset.t];
     savePL('Shopee: rancangan '+d+' '+e.dataset.t);renderPlan();renderProd();renderWeek()});
 }
@@ -397,9 +417,37 @@ $('#bCopyPlan').onclick=()=>{if(!confirm(t('copyQ')))return;for(let i=0;i<7;i++)
 
 // ---------- tetapan ----------
 $('#sTok').value=S.tok;$('#sOwn').value=S.own;$('#sRepo').value=S.repo;
-$('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));loadWeek();loadProd()};
-$('#bReload').onclick=()=>{loadWeek();loadProd()};
-function renderSet(){$('#slotTbl').innerHTML=SLOTS.map((s,i)=>`<tr><td>${i+1}</td><td><b>${s.t}</b></td><td><span class="kind ${s.k}">${t(s.k)}</span></td></tr>`).join('');$('#rules').innerHTML=t('rules')}
+$('#bSave').onclick=()=>{S.tok=$('#sTok').value.trim();S.own=$('#sOwn').value.trim();S.repo=$('#sRepo').value.trim();localStorage.setItem('fg_set',JSON.stringify(S));toast(t('saved'));loadSlots();loadWeek();loadProd()};
+$('#bReload').onclick=()=>{loadSlots();loadWeek();loadProd()};
+const SLF='shopee/slots.json';
+let SED=null; // salinan templat yang sedang diubah
+function renderSet(){
+  const L=SED||SLOTS;
+  $('#slotHint').textContent=t('slotHint');
+  $('#slotTbl').innerHTML=L.map((s,i)=>`<tr><td>${i+1}</td><td><input type="time" data-st="${i}" value="${s.t}" step="60" style="width:auto;padding:6px"></td>
+    <td><select data-sk="${i}" style="width:auto;padding:6px"><option value="O" ${s.k==='O'?'selected':''}>${t('O')}</option><option value="A" ${s.k==='A'?'selected':''}>${t('A')}</option></select></td>
+    <td><button class="btn sec sm" data-sx="${i}">${t('delSlot')}</button></td></tr>${TMRE.test(s.t)&&nearSW(s.t)?`<tr><td></td><td colspan="3" style="color:var(--red);font-size:12px">${t('swWarn')}</td></tr>`:''}`).join('');
+  const ed=()=>SED=SED||SLOTS.map(s=>({...s}));
+  document.querySelectorAll('[data-st]').forEach(e=>e.onchange=()=>{ed()[+e.dataset.st].t=e.value;renderSet()});
+  document.querySelectorAll('[data-sk]').forEach(e=>e.onchange=()=>{ed()[+e.dataset.sk].k=e.value;renderSet()});
+  document.querySelectorAll('[data-sx]').forEach(e=>e.onclick=()=>{ed().splice(+e.dataset.sx,1);renderSet()});
+  $('#bSlotSave').disabled=!SED;
+  $('#rules').innerHTML=t('rules');
+}
+$('#bSlotAdd').onclick=()=>{SED=SED||SLOTS.map(s=>({...s}));SED.push({t:'12:00',k:'O'});renderSet()};
+$('#bSlotReset').onclick=()=>{SED=SLOTS0.map(s=>({...s}));renderSet()};
+$('#bSlotSave').onclick=async()=>{if(!SED)return;
+  if(!SED.length)return toast(t('noSlots'));
+  if(SED.some(s=>!TMRE.test(s.t)))return toast(t('tmBad'));
+  const seen=new Set();for(const s of SED){if(seen.has(s.t))return toast(t('tmDup',s.t));seen.add(s.t)}
+  const L=SED.map(s=>({t:s.t,k:s.k==='A'?'A':'O'})).sort((a,b)=>a.t.localeCompare(b.t));
+  const b=$('#bSlotSave');b.disabled=true;b.textContent=t('saving');
+  try{for(let n=0;n<3;n++){try{const r=await gh(SLF,{method:'PUT',body:JSON.stringify({message:'Shopee: templat slot',content:b64e(JSON.stringify(L,null,1)),...(SLSHA?{sha:SLSHA}:{})})});SLSHA=r.content.sha;break}
+      catch(e){if(!/^409|^422/.test(e.message)||n===2)throw e;const r=await gh(SLF,{allow404:true});SLSHA=r?r.sha:null}}
+    SLOTS=L;SED=null;localStorage.setItem('sp_slots',JSON.stringify(L));toast(t('saved'))}
+  catch(e){toast(t('err')+e.message,5000)}
+  b.textContent=t('saveSlots');applyLang()};
+async function loadSlots(){try{const r=await gh(SLF,{allow404:true});if(r){const L=JSON.parse(b64d(r.content));if(Array.isArray(L)&&L.length){SLOTS=L;localStorage.setItem('sp_slots',JSON.stringify(L))}SLSHA=r.sha}else SLSHA=null;if(!SED)applyLang()}catch(e){}}
 
 // ---------- umum ----------
 function applyLang(){
@@ -421,7 +469,7 @@ $('#bRef').onclick=async()=>{ // ambil versi app terkini + data terkini
   try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration('../');if(r)await r.update()}catch(e){}
   location.reload();
 };
-applyLang();loadWeek();loadProd();
+applyLang();loadSlots();loadWeek();loadProd();
 </script>
 </body>
 </html>
