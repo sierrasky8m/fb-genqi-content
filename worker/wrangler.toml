@@ -14,8 +14,9 @@ id = "d50a50db52e346288e30b5ca40f3e0c5"
 [vars]
 DATA_REPO = "sierrasky8m/fb-genqi-data"
 BRANCH = "main"
+FB_PAGE_ID = "1677506742318227"
 GRAPH_VER = "v27.0"
 PLATFORMS = ""   # "th" = Threads, "pg" = Page, "th,pg" = kedua-dua. Kosong = tak post.
 
 # Secrets (Dashboard → Worker → Settings → Variables and Secrets, jenis Secret):
-# GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID, FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY
+# GITHUB_TOKEN, THREADS_TOKEN, FB_PAGE_TOKEN, RUN_KEY  (THREADS_USER_ID pilihan)
