@@ -144,7 +144,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 16;
+const VERSION = 17;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 // Templat slot: shopee/slots.json = [{t:"HH:MM",k:"A"|"O"}] (ubah di Tetapan). Setiap hari boleh ubah waktu/jenis slot sendiri dalam editor slot.
 const SLOTS0=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
@@ -309,7 +309,12 @@ function genTimes(n,after,used){ // n waktu unik (tak sama dgn `used`), jarak â‰
     if(T.some(x=>used.has(x)))continue;return T.sort((a,b)=>a-b);
   }return null;
 }
-function pickKinds(n,nA,seen){let best=null;for(let tr=0;tr<60;tr++){const ix=[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,nA).sort((a,b)=>a-b),key=ix.join(',');best=ix;if(!seen.has(key))break}seen.add(best.join(','));return best}
+// kedudukan Affiliate: DILARANG bersebelahan (mesti ada Organik di antara); noFirst = slot sebelum ini (kekal) ialah Affiliate
+const adjOK=(ix,noFirst)=>!(noFirst&&ix[0]===0)&&ix.every((v,j)=>!j||v-ix[j-1]>=2);
+function pickKinds(n,nA,seen,noFirst){let best=null,fb=null;
+  for(let tr=0;tr<2000;tr++){const ix=[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,nA).sort((a,b)=>a-b);fb=fb||ix;
+    if(!adjOK(ix,noFirst))continue;best=ix;if(!seen.has(ix.join(',')))break}
+  best=best||fb;seen.add(best.join(','));return best}
 async function randomWeek(){
   if(RBUSY)return;RBUSY=true;renderWeek();
   const td=today(),nowM=new Date().getHours()*60+new Date().getMinutes(),used=new Set(),seen=new Set();let ok=0,skip=0;
@@ -322,7 +327,7 @@ async function randomWeek(){
         const rest=base.filter(s=>!fixed.includes(s)),after=Math.max(cut,...fixed.map(s=>mh(s.t)));
         if(!rest.length)return null;
         const nA=rest.filter(s=>s.k==='A').length,T=genTimes(rest.length,after,used);if(!T)return null;
-        const ai=pickKinds(rest.length,nA,seen),L=T.map((m,j)=>({t:hm(m),k:ai.includes(j)?'A':'O'}));
+        const lastF=fixed.length?fixed.reduce((a,b)=>mh(a.t)>mh(b.t)?a:b):null,ai=pickKinds(rest.length,nA,seen,lastF&&lastF.k==='A'),L=T.map((m,j)=>({t:hm(m),k:ai.includes(j)?'A':'O'}));
         const qA=rest.filter(s=>s.k==='A'&&sl[s.t]).map(s=>sl[s.t]),qO=rest.filter(s=>s.k==='O'&&sl[s.t]).map(s=>sl[s.t]);
         const cA=rest.filter(s=>s.k==='A').map(s=>sl[s.t]||null),cO=rest.filter(s=>s.k==='O').map(s=>sl[s.t]||null);
         const ns={};fixed.forEach(s=>{if(sl[s.t])ns[s.t]=sl[s.t]});let a=0,o=0;
