@@ -36,6 +36,8 @@ textarea{min-height:90px;resize:vertical;font-size:14px}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.r3 input,.r3 select{padding:8px 6px;font-size:14px;min-width:0;width:100%}
+.ctc{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;background:#efe7ff;color:#5b3cc4;margin-left:4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;background:none;border:0;padding:12px 0;font:inherit;font-size:13px;font-weight:600;color:var(--mut)}
 nav button.on{color:var(--o)}
@@ -144,7 +146,7 @@ a{color:var(--o)}
 <div id="toast"></div>
 
 <script>
-const VERSION = 17;
+const VERSION = 18;
 // Slot harian (waktu Malaysia). A = affiliate (wajib link Shopee), O = organik.
 // Templat slot: shopee/slots.json = [{t:"HH:MM",k:"A"|"O"}] (ubah di Tetapan). Setiap hari boleh ubah waktu/jenis slot sendiri dalam editor slot.
 const SLOTS0=[['07:00','O'],['09:00','O'],['11:00','O'],['13:00','A'],['15:00','O'],['19:00','A'],['20:30','O'],['21:00','A'],['22:50','O']].map(([t,k])=>({t,k}));
@@ -162,7 +164,7 @@ const MAXC=500, MAXL=5, DIR='shopee/days/';
 
 // ---------- i18n ----------
 const I={
-ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',copyLink:'Salin link',noPlan:'Belum pilih produk untuk slot ini (tab Produk → rancangan mingguan).',delProd:'Padam',copy:'Salin',copiedL:'Link disalin — tampal di ViralKaya',copiedN:'Tiada link — nama produk disalin',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',rnd:'Rawak',rndDone:n=>n+' hari disusun semula secara rawak',rndSkip:n=>n+' hari kekal',affN:n=>'Affiliate '+n,planHint:()=>'Pilih produk untuk Affiliate 1, 2, 3… setiap hari (ikut urutan slot Affiliate hari itu, bukan waktu — tukar waktu pun produk tetap ikut). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
+ms:{title:'Shopee Affiliate',ver:'Versi '+VERSION+' · Threads Setup Padu',nWeek:'Jadual',nSet:'Tetapan',nProd:'Produk',copyLink:'Salin link',noPlan:'Belum pilih produk untuk slot ini (tab Produk → rancangan mingguan).',delProd:'Padam',copy:'Salin',copiedL:'Link disalin — tampal di ViralKaya',copiedN:'Tiada link — nama produk disalin',prodH:'Senarai produk',newProd:'+ Produk',prodHint:'Produk yang kau dah research. Pilih untuk slot Affiliate dalam rancangan mingguan di bawah. Bilangan guna membantu nak pusing semula (rotation).',prodSearch:'Cari produk / kategori…',pName:'Nama produk',pLink:'Link Shopee (pilihan)',pCat:'Kategori (pilihan)',pCom:'Komisen % (pilihan)',pNote:'Nota (pilihan)',noProd:'Tiada produk lagi. Tekan + Produk.',usedN:n=>'Guna '+n+'x',prodDelQ:'Padam produk ini? (rancangan yang guna produk ini akan jadi kosong)',needName:'Isi nama produk',planH:'Rancangan produk minggu ini',ctL:'Konten',askP:'Salin prompt ChatGPT',askDone:'Prompt disalin — tampal di ChatGPT',refSc:p=>'SC · tema: '+p+' (tiada kaitan produk)',refP:(l,n)=>'Rujuk: '+l+' · 🛍 '+n,refNo:l=>'Belum ada produk untuk '+l+' — pilih di tab Produk',rnd:'Rawak',rndDone:n=>n+' hari disusun semula secara rawak',rndSkip:n=>n+' hari kekal',affN:n=>'Affiliate '+n,planHint:()=>'Pilih produk untuk Affiliate 1, 2, 3… setiap hari (ikut urutan slot Affiliate hari itu, bukan waktu — tukar waktu pun produk tetap ikut). Nama produk akan nampak di tab Jadual supaya senang buat konten di ViralKaya.',none0:'— Belum pilih —',copyPlan:'Salin rancangan minggu lepas',copyQ:'Ganti rancangan minggu ini dengan minggu lepas?',planN:(f,n)=>f+'/'+n+' slot ada produk',
 days:['Isn','Sel','Rab','Kha','Jum','Sab','Aha'],daysL:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
 A:'Affiliate',O:'Organik',empty:'Kosong — tekan untuk isi',Belum:'Menunggu',Dah:'Dah post',Gagal:'Gagal',
 sumN:(f,n)=>f+'/'+n+' terisi',sumP:n=>n+' dah post',sumF:n=>n+' gagal',
@@ -178,7 +180,7 @@ postedAt:'Dipost',link:'Buka post',note:'Nota',
 slotH:'Slot harian',slotHint:()=>'Waktu Malaysia. Templat ini dipakai untuk semua hari. Jaga jarak sekurang-kurangnya 30 minit dari post Sierra Wellness (jam genap). Sekarang: '+NA()+' Affiliate + '+NO()+' Organik. Slot yang dah berisi tak berpindah bila templat diubah — ubah dalam editor slot hari itu.',addSlot:'+ Slot',saveSlots:'Simpan templat',resetSlots:'Asal',tmBad:'Waktu tak sah',tmDup:t=>'Waktu '+t+' berulang',tmTakenQ:t=>'Slot '+t+' dah ada isi. Ganti?',tmPosted:t=>'Slot '+t+' dah dipost — pilih waktu lain',swWarn:'⚠ kurang 30 minit dari post Sierra Wellness',slotTime:'Waktu',slotKind:'Jenis',kindChg:'Waktu & jenis boleh ditukar untuk hari ini sahaja.',noSlots:'Sekurang-kurangnya satu slot',delSlot:'Buang',
 ruleH:'Cara post (automatik)',rules:'1. Worker semak setiap 10 minit dan post slot yang status Belum bila sampai waktunya (lewat lebih 3 jam = dilangkau).<br>2. Semak semula: setiap bahagian ≤500 aksara, ≤5 link, slot Affiliate wajib ada link Shopee. Tak lulus = tak post, tandakan Gagal.<br>3. Post ke <b>@setuppadu</b> sahaja: Post utama → Komen 1 → Komen 2 (reply berantai). Teks 100% sama.<br>4. Status & link dikemas kini di sini. Gagal separuh jalan: berhenti, bahagian yang berjaya tak dipost semula.',
 setH:'Sambungan GitHub',setHint:'Token sama dengan app Konten FB / Pelanggan. Data dalam repo private fb-genqi-data (folder shopee/).',reload:'Muat semula',needSet:'Masukkan token dalam Tetapan',err:'Ralat: '},
-en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',copyLink:'Copy link',noPlan:'No product chosen for this slot yet (Products tab → weekly plan).',delProd:'Delete',copy:'Copy',copiedL:'Link copied — paste it in ViralKaya',copiedN:'No link — product name copied',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',rnd:'Random',rndDone:n=>n+' day(s) shuffled',rndSkip:n=>n+' unchanged',affN:n=>'Affiliate '+n,planHint:()=>'Pick a product for Affiliate 1, 2, 3… each day (follows the order of that day\'s Affiliate slots, not the time — change the time and the product still follows). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
+en:{title:'Shopee Affiliate',ver:'Version '+VERSION+' · Threads Setup Padu',nWeek:'Schedule',nSet:'Settings',nProd:'Products',copyLink:'Copy link',noPlan:'No product chosen for this slot yet (Products tab → weekly plan).',delProd:'Delete',copy:'Copy',copiedL:'Link copied — paste it in ViralKaya',copiedN:'No link — product name copied',prodH:'Product list',newProd:'+ Product',prodHint:'Products you have researched. Pick them for Affiliate slots in the weekly plan below. The usage count helps with rotation.',prodSearch:'Search product / category…',pName:'Product name',pLink:'Shopee link (optional)',pCat:'Category (optional)',pCom:'Commission % (optional)',pNote:'Note (optional)',noProd:'No products yet. Tap + Product.',usedN:n=>'Used '+n+'x',prodDelQ:'Delete this product? (plans using it become empty)',needName:'Enter a product name',planH:'This week\'s product plan',ctL:'Content',askP:'Copy ChatGPT prompt',askDone:'Prompt copied — paste it in ChatGPT',refSc:p=>'SC · theme: '+p+' (no product link)',refP:(l,n)=>'Refers to: '+l+' · 🛍 '+n,refNo:l=>'No product yet for '+l+' — pick one in Products',rnd:'Random',rndDone:n=>n+' day(s) shuffled',rndSkip:n=>n+' unchanged',affN:n=>'Affiliate '+n,planHint:()=>'Pick a product for Affiliate 1, 2, 3… each day (follows the order of that day\'s Affiliate slots, not the time — change the time and the product still follows). The product name shows in the Schedule tab so creating content in ViralKaya is easy.',none0:'— Not chosen —',copyPlan:'Copy last week\'s plan',copyQ:'Replace this week\'s plan with last week\'s?',planN:(f,n)=>f+'/'+n+' slots have a product',
 days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 A:'Affiliate',O:'Organic',empty:'Empty — tap to fill',Belum:'Queued',Dah:'Posted',Gagal:'Failed',
 sumN:(f,n)=>f+'/'+n+' filled',sumP:n=>n+' posted',sumF:n=>n+' failed',
@@ -354,6 +356,70 @@ function saveDayFn(d,fn,msg){
   return q0;
 }
 
+// ---------- jenis konten & prompt ChatGPT ----------
+// sc = Social Content (kerohanian/motivasi/ilmu/hiburan, tiada kaitan produk), aw = Awareness (masalah/keperluan, rujuk Affiliate seterusnya tanpa sebut produk),
+// cd = Consideration (kelebihan produk), cv = Conversion (produk secara terus). Pilihan disimpan localStorage 'ct:<tarikh> <waktu>' & dalam slot (ct) bila Simpan.
+const CTS=['sc','aw','cd','cv'],SCP=['Kerohanian','Motivasi','Ilmu','Hiburan'];
+function ctOf(d,tm,kind){const x=((DAYS[d]||{}).slots||{})[tm];return (x&&x.ct)||localStorage.getItem('ct:'+d+' '+tm)||(kind==='A'?'cv':'sc')}
+function setCt(d,tm,c){localStorage.setItem('ct:'+d+' '+tm,c)}
+function scIdx(d,tm){const L=daySlots(d).filter(s=>s.k==='O');const i=Math.max(0,L.findIndex(s=>s.t===tm));return (i+(+d.slice(8)))%4}
+// produk sasaran: slot Affiliate sendiri, atau Affiliate SETERUSNYA selepas waktu ini (hari sama; jika tiada → Affiliate 1 esok)
+function ctTarget(d,tm,kind,ct){
+  const di=d2=>(new Date(d2+'T00:00:00').getDay()+6)%7,lab=(d2,s,n)=>t('affN',n)+' · '+t('daysL')[di(d2)]+' '+dmy(d2)+' '+s.t;
+  const A=AS(d);let i=kind==='A'?A.findIndex(s=>s.t===tm):-1;if(i<0)i=A.findIndex(s=>s.t>tm);
+  if(i>=0){const s=A[i],n=String(i+1),id=(PL.data[d]||{})[n];return {label:lab(d,s,n),when:t('daysL')[di(d)]+' '+dmy(d)+' '+s.t,n,pr:id?P.data.find(p=>p.id===id):null}}
+  const d2=addD(d,1),A2=AS(d2);if(!A2.length)return {label:'—',pr:null};
+  const id=(PL.data[d2]||{})['1'];return {label:lab(d2,A2[0],'1'),when:t('daysL')[di(d2)]+' '+dmy(d2)+' '+A2[0].t,n:'1',pr:id?P.data.find(p=>p.id===id):null};
+}
+function buildPrompt(d,tm,kind,ct,r){
+  const L=I.ms.daysL,dd=L[(new Date(d+'T00:00:00').getDay()+6)%7]+' '+dmy(d),pr=r.pr||{};
+  const pinfo=`Nama produk: ${pr.name||'-'}${pr.cat?'\nKategori: '+pr.cat:''}${pr.note?'\nNota aku tentang produk: '+pr.note:''}`;
+  const head=`Kau ialah strategist konten Threads untuk akaun "Setup Padu" (@setuppadu) — akaun affiliate Shopee Malaysia yang kongsi barang praktikal untuk rumah & rutin harian, dengan ulasan jujur. Audiens: orang dewasa & ibu bapa di Malaysia (25–45 tahun) yang guna Threads.
+
+TUGAS KAU: Tulis SATU teks untuk aku tampal dalam ruangan "Topic / idea content" di ViralKaya. ViralKaya akan guna teks kau untuk menulis skrip Threads 3 bahagian (Post utama → Komen 1 → Komen 2, setiap bahagian maksimum 500 aksara) dalam Bahasa Melayu Malaysia gaya santai. Jadi teks kau mesti SANGAT spesifik dan terperinci supaya ViralKaya tak perlu meneka apa-apa.
+
+SLOT: ${dd}, pukul ${tm} · ${kind==='A'?'Affiliate':'Organik'} · Jenis konten: `;
+  const body={
+sc:`SC — Social Content
+Tema WAJIB: ${SCP[scIdx(d,tm)]} (guna tema ini sahaja).
+- Kerohanian = refleksi, syukur, nilai hidup, peringatan lembut harian (sopan, tidak berceramah, elak isu sensitif atau khilaf).
+- Motivasi = semangat & hikmah daripada pengalaman hidup harian (kerja, keluarga, kewangan, kesihatan).
+- Ilmu = tips atau fakta berguna yang orang boleh terus guna hari ini.
+- Hiburan = cerita lucu atau sangat relatable tentang kehidupan keluarga & rumah di Malaysia.
+Tujuan: bina hubungan dan kepercayaan, buat orang rasa dekat dengan akaun ini dan nak follow.
+LARANGAN: Tiada kaitan langsung dengan mana-mana produk. Jangan sebut atau bayangkan produk, jenama, Shopee, link, harga atau jualan.`,
+aw:`AW — Awareness
+Produk sasaran (RAHSIA — JANGAN sebut dalam teks):
+${pinfo}
+Post ini keluar SEBELUM post affiliate produk tersebut (${r.label}).
+Tujuan: buat audiens sedar tentang MASALAH atau KEPERLUAN yang produk ini selesaikan — kenapa perkara ini penting untuk dibuat atau dijaga, apa akibatnya kalau diabaikan, dan perasaan orang yang mengalaminya. Kenal pasti dulu masalah/keperluan sebenar yang produk ini selesaikan, kemudian bina cerita di sekitarnya. Bila post affiliate keluar nanti, audiens patut dah rasa "aku pun perlukan penyelesaian untuk ni".
+LARANGAN: Jangan sebut nama produk, jenama, jenis produk secara terus, Shopee, link, harga atau ayat jualan. Jangan beri penyelesaian dalam bentuk produk — paling jauh, bayangkan ada cara yang lebih mudah.`,
+cd:`CD — Consideration
+Produk:
+${pinfo}
+${kind==='A'?'Ini post affiliate produk ini sendiri.':'Post ini menyokong post affiliate produk ini ('+r.label+').'}
+Tujuan: tunjuk KELEBIHAN produk/jenis produk ini dan bagaimana ia memudahkan hidup — perbandingan cara lama vs cara baru, ciri penting yang patut dicari bila nak beli, siapa yang paling sesuai guna. Boleh sebut jenis produk dan kelebihannya.
+LARANGAN: ${kind==='A'?'Link Shopee akan aku tambah sendiri di Komen 2 — jangan reka link.':'Jangan letak link atau harga (ViralKaya organik = tiada link jualan).'} Jangan desak beli. Jangan reka spesifikasi, harga atau claim yang tak pasti — guna ciri umum atau maklumat dalam nota sahaja.`,
+cv:`CV — Conversion
+Produk:
+${pinfo}
+${kind==='A'?'Ini post affiliate produk ini sendiri.':'Post ini menyokong post affiliate produk ini ('+r.label+').'}
+Tujuan: terus tentang produk ini — pengalaman guna (orang pertama), hasil yang dirasa, kenapa berbaloi, dan ajakan yang jelas tapi tak memaksa untuk cuba.
+LARANGAN: ${kind==='A'?'Link Shopee akan aku tambah sendiri di Komen 2 — jangan reka link.':'Jangan letak link (ViralKaya organik = tiada link jualan).'} Jangan reka spesifikasi, harga, diskaun atau claim kesihatan/keselamatan yang tak pasti.`}[ct];
+  return head+body+`
+
+Teks untuk ViralKaya MESTI mengandungi:
+1. Angle utama — satu ayat yang jelas.
+2. Hook untuk Post utama — situasi atau pengakuan yang buat orang berhenti scroll (beri 1 contoh ayat hook).
+3. Watak & situasi sebenar — cerita orang pertama "aku": siapa, di mana, apa yang berlaku (spesifik, gaya hidup Malaysia).
+4. Isi untuk Komen 1 — 3 hingga 5 poin atau detail yang perlu disampaikan.
+5. Penutup untuk Komen 2 — kesimpulan ringkas + satu soalan untuk galakkan orang komen.
+6. Nada & gaya — santai macam borak dengan kawan, BM Malaysia, boleh guna singkatan biasa (tk, dh, je, sbb), ayat pendek, tiada hashtag.
+7. Ulang larangan di atas dalam teks supaya ViralKaya patuh.
+
+FORMAT JAWAPAN: Beri HANYA teks akhir itu dalam satu blok (lebih kurang 120–200 patah perkataan), sedia untuk ditampal. Jangan tulis skrip penuh, jangan tambah penerangan lain.`;
+}
+
 // ---------- paparan jadual ----------
 function stBadge(s){if(!s)return '';const c=s.status==='Dah post'?'ok':s.status;const lb=s.status==='Dah post'?t('Dah'):s.status==='Gagal'?t('Gagal'):t('Belum');return `<span class="st ${esc(c)}">${lb}</span>`}
 function renderWeek(){
@@ -365,7 +431,7 @@ function renderWeek(){
   $('#daySum').innerHTML=`<span>${t('daysL')[DAY]} ${dmy(d)}</span><span>${t('sumN',v.length,daySlots(d).length)}</span><span>${t('sumP',v.filter(x=>x.status==='Dah post').length)}</span>`+(v.some(x=>x.status==='Gagal')?`<span style="color:var(--red)">${t('sumF',v.filter(x=>x.status==='Gagal').length)}</span>`:'')+`<button class="rnd" id="bRnd" ${RBUSY?'disabled':''}>🎲 ${t('rnd')}</button>`;
   $('#bRnd').onclick=randomWeek;
   $('#slots').innerHTML=daySlots(d).map(s=>{const x=sl[s.t];
-    return `<div class="slot ${x?'':'empty'}" data-t="${s.t}"><div class="tm">${s.t}</div><div class="bd"><span class="kind ${s.k}">${t(s.k)}</span>${stBadge(x)}
+    return `<div class="slot ${x?'':'empty'}" data-t="${s.t}"><div class="tm">${s.t}</div><div class="bd"><span class="kind ${s.k}">${t(s.k)}</span>${(x&&x.ct)||localStorage.getItem('ct:'+d+' '+s.t)?`<span class="ctc">${esc(((x&&x.ct)||localStorage.getItem('ct:'+d+' '+s.t)).toUpperCase())}</span>`:''}${stBadge(x)}
       <div class="pv">${x?esc((x.parts[0]||'').split('\n')[0]):t('empty')}</div>${s.k==='A'&&prodOf(d,s.t)?`<div class="prod">🛍 ${esc(prodOf(d,s.t).name)}</div>`:''}</div></div>`}).join('');
   document.querySelectorAll('#slots .slot').forEach(e=>e.onclick=()=>openEd(d,e.dataset.t));
 }
@@ -376,10 +442,13 @@ $('#wNext').onclick=()=>{WK=addD(WK,7);renderWeek();loadWeek()};
 function openEd(d,tm){
   $('#edBody').dataset.k='';PED=null;
   let kind=daySlots(d).find(s=>s.t===tm).k;const x=(DAYS[d]||{slots:{}}).slots[tm],lock=x&&(x.status==='Dah post'||x.posted>0);
+  let ct=ctOf(d,tm,kind);
   const parts=x?x.parts:['','',''],di=(new Date(d+'T00:00:00').getDay()+6)%7;
   $('#edBody').innerHTML=`<div class="row" style="margin-bottom:6px"><h2 style="margin:0">${t('daysL')[di]} ${dmy(d)} · ${tm} <span class="kind ${kind}">${t(kind)}</span>${stBadge(x)}</h2><button class="btn sec sm" id="eX" style="flex:none">${t('cancel')}</button></div>
     ${lock?`<div class="oks">${t('locked')}${x.postedAt?'<br>'+t('postedAt')+': '+esc(new Date(x.postedAt).toLocaleString()):''}${x.url?`<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${t('link')}</a>`:''}</div>`:''}
-    ${lock?'':`<div class="row" style="margin-bottom:4px"><div><label>${t('slotTime')}</label><input type="time" id="eTm" value="${tm}" step="60"></div><div><label>${t('slotKind')}</label><select id="eKd"><option value="O" ${kind==='O'?'selected':''}>${t('O')}</option><option value="A" ${kind==='A'?'selected':''}>${t('A')}</option></select></div></div><p class="hint" id="eTmH" style="margin:0 0 6px">${t('kindChg')}</p>`}
+    ${lock?'':`<div class="r3" style="margin-bottom:4px"><div><label>${t('slotTime')}</label><input type="time" id="eTm" value="${tm}" step="60"></div><div><label>${t('slotKind')}</label><select id="eKd"><option value="O" ${kind==='O'?'selected':''}>${t('O')}</option><option value="A" ${kind==='A'?'selected':''}>${t('A')}</option></select></div><div><label>${t('ctL')}</label><select id="eCt">${CTS.map(c=>`<option value="${c}" ${c===ct?'selected':''}>${c.toUpperCase()}</option>`).join('')}</select></div></div>
+    <p class="hint" id="eTmH" style="margin:0 0 4px">${t('kindChg')}</p>
+    <button class="btn sec full" id="eAsk" style="margin:2px 0 4px">📋 ${t('askP')}</button><p class="hint" id="eRef" style="margin:0 0 8px"></p>`}
     ${x&&x.note?`<div class="errs">${t('note')}: ${esc(x.note)}</div>`:''}
     ${[0,1,2].map(i=>`<div class="part"><label>${PN()[i]} <span class="cnt" id="c${i}"></span></label><textarea id="p${i}" ${lock?'readonly':''}>${esc(parts[i]||'')}</textarea></div>`).join('')}
     <div id="eChk"></div>
@@ -390,7 +459,10 @@ function openEd(d,tm){
   const upd=()=>{const p=get();p.forEach((v,i)=>{const n=cc(v),l=nLinks(v),e=$('#c'+i);e.textContent=n+'/500 '+t('chars')+' · '+l+' '+t('links');e.classList.toggle('bad',n>MAXC||l>MAXL)});
     const er=checkThread(p,kind);if(!lock&&!TMRE.test($('#eTm').value))er.push(t('tmBad'));$('#eChk').innerHTML=er.length?`<div class="errs">${er.map(esc).join('\n')}</div>`:'';return er};
   [0,1,2].forEach(i=>$('#p'+i).oninput=upd);
-  if(!lock){$('#eKd').onchange=()=>{kind=$('#eKd').value;upd()};
+  if(!lock){const ref=()=>{const r=ctTarget(d,$('#eTm').value||tm,kind,ct);$('#eRef').textContent=ct==='sc'?t('refSc',SCP[scIdx(d,tm)]):r.pr?t('refP',r.label,r.pr.name):t('refNo',r.label);$('#eRef').style.color=ct!=='sc'&&!r.pr?'var(--red)':''};
+    $('#eKd').onchange=()=>{kind=$('#eKd').value;if(!localStorage.getItem('ct:'+d+' '+tm)){ct=kind==='A'?'cv':'sc';$('#eCt').value=ct}upd();ref()};
+    $('#eCt').onchange=()=>{ct=$('#eCt').value;setCt(d,tm,ct);ref()};ref();
+    $('#eAsk').onclick=()=>{const r=ctTarget(d,$('#eTm').value||tm,kind,ct);if(ct!=='sc'&&!r.pr)return toast(t('refNo',r.label),4000);copyTxt(buildPrompt(d,$('#eTm').value||tm,kind,ct,r));toast(t('askDone'),3000)};
     const tmH=()=>{const v=$('#eTm').value,w=TMRE.test(v)&&nearSW(v);$('#eTmH').textContent=w?t('swWarn'):t('kindChg');$('#eTmH').style.color=w?'var(--red)':'';upd()};
     $('#eTm').oninput=tmH;$('#eTm').onchange=tmH;tmH()}else upd();
   if($('#eCopy'))$('#eCopy').onclick=()=>{const pr=prodOf(d,tm);copyTxt(pr.link||pr.name);toast(pr.link?t('copiedL'):t('copiedN'))};
@@ -400,7 +472,7 @@ function openEd(d,tm){
     if(nt!==tm&&cur[nt]){const o=cur[nt];if(o.status==='Dah post'||o.posted>0)return toast(t('tmPosted',nt),4000);if(!confirm(t('tmTakenQ',nt)))return}
     const b=$('#eSave');b.disabled=true;b.textContent=t('saving');
     const inT=v=>SLOTS.some(s=>s.t===v),from=nt===tm?(x&&x.from):((x&&x.from)||(inT(tm)?tm:undefined));
-    const v={kind,parts:get(),status:'Belum',posted:0,url:'',postedAt:'',note:'',updatedAt:now()};if(from&&from!==nt)v.from=from;
+    const v={kind,ct,parts:get(),status:'Belum',posted:0,url:'',postedAt:'',note:'',updatedAt:now()};if(from&&from!==nt)v.from=from;
     const ch={[nt]:v};if(nt!==tm&&x)ch[tm]=null;
     try{await saveDay(d,ch,'Shopee: isi slot '+d+' '+nt+(nt!==tm?' (dari '+tm+')':''),nt!==tm&&inT(tm)?[tm]:[],[],[tm,nt,kind]);
       toast(t('saved'));closeEd();renderWeek();renderPlan()}
