@@ -54,7 +54,7 @@ createdAt, postedAt, postedGroups: [nama group], note
 ## Threads (akaun Threads Faizal)
 - Post `group: "THREADS"` = Threads sahaja. Teks SANGAT pendek (1–2 ayat, ≤150 aksara, wajib ada hook/soalan, gaya manusia), tiada poster. Dijana dari butang `Salin prompt Threads` (`threadsPrompt`, 56 post/7 hari, 2 bahagian).
 - Struktur harian WAJIB: Sesi 1 INFO (8:00 Social tips umum, 10:00 Awareness, 12:00 Consideration, 14:00 Conversion+CTA); Sesi 2 PERTANYAAN (16:00 Social soalan, 18:00 Awareness soalan, 20:00 Consideration soalan, 22:00 Conversion soalan+CTA). Awareness = didik punca/tanda/kesan satu masalah badan (tak jual); Consideration = satu fakta teknologi GenQi (senarai fakta dalam `threadsPrompt`, sumber: wellness.mysierrasystem.com). Social/Conversion ≤200, Awareness/Consideration ≤400, Sesi 2 ≤150.
-- Slot 8 sehari: 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00, 22:00. Faizal tak boleh pasang app desktop → BUKAN cron. Guna rantai `send_later` dalam sesi chat yang ada Claude in Chrome: setiap run post satu, kemudian jadualkan run seterusnya (:59 sebelum slot). Scheduled task cron lama dimatikan.
+- Slot 8 sehari: 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 20:00, 22:00. SEJAK 13/12 slot 10:00: dipost oleh Worker (lihat bahagian Worker). Rantai `send_later` "Threads post HH:00" DIMATIKAN (jangan hidupkan semula — post berganda).
 - Tiada post Belum untuk slot → Claude tulis sendiri post Threads pendek diringkas dari post FB terkini (bukan salin), simpan sebagai fail THREADS.
 - Report Threads sekali sehari (run 21:59) sahaja.
 - UI: suis platform `Facebook | Threads` di bawah header (`PLAT`, localStorage `fg_plat`). Kelas `.fbOnly` / `.thOnly`; JANGAN campur kandungan FB & Threads dalam satu paparan. Pratonton Threads disimpan dalam `fg_pv_th` (FB kekal `fg_pv`). Senarai tapis ikut platform; mod Threads tunjuk ringkasan `thSum`; Tetapan → Jadual slot tunjuk `TH_SLOTS`.
@@ -137,7 +137,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
-- 2026-12-13: Worker auto-post Threads + FB Page. Fail: worker/src/index.js, worker/wrangler.toml, CLAUDE.md. Belum: deploy, secrets Meta/GitHub, ujian, matikan task "Threads post HH:00", report harian.
+- 2026-12-13: Worker auto-post Threads + FB Page DEPLOY & DIUJI (uji01 Threads, uji02 Page berjaya). PLATFORMS="th" aktif mula slot 10:00. Task "Threads post 10:00", "Page post Ahad 20:00", "Post Ahad 13/12 (G)" dimatikan (FB group berhenti sementara — jimat token Claude sehingga Isnin 14/12 5 ptg). Fail: worker/src/index.js (testOne, PLATFORMS), worker/wrangler.toml, CLAUDE.md. Belum: "Page post Ahad 13:00" (auto mode sekat — tunggu Faizal) lalu PLATFORMS="th,pg"; report harian (tanya Faizal pilih cara); tukar ganti token GitHub (terdedah dalam gambar).
 - 2026-12-12: Versi 39 / Shopee v13. Slot 07:00 jadi Organik (3 Affiliate + 6 Organik). Slot hari yang dah diisi kekal dengan jenis asal. Fail: shopee/index.html, sw.js (fg-v39), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 38 / Shopee v12. Buang slot 17:00 (9 post sehari); kiraan & teks ikut SLOTS (NA/NO). Fail: shopee/index.html, sw.js (fg-v38), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 37 / Shopee v11. Butang Salin link dipindah ke editor slot Affiliate (atas Simpan), tunjuk nama produk dirancang; dibuang dari rancangan mingguan. Fail: shopee/index.html, sw.js (fg-v37), index.html (VERSION), CLAUDE.md.
