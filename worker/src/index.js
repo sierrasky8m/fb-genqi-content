@@ -119,7 +119,7 @@ async function postThreads(env, p) {
   const tag = String(p.hashtag || '').trim().split(/\s+/)[0];   // Threads: satu topik sahaja
   if (tag && !text.includes(tag)) text += '\n\n' + tag;
   text = text.slice(0, 500);
-  const base = `https://graph.threads.net/v1.0/${env.THREADS_USER_ID}`;
+  const base = `https://graph.threads.net/v1.0/${env.THREADS_USER_ID || "me"}`;
   const c = await jpost(`${base}/threads`, { media_type: 'TEXT', text, access_token: tok });
   await sleep(3000);
   const pub = await jpost(`${base}/threads_publish`, { creation_id: c.id, access_token: tok });

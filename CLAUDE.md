@@ -64,7 +64,7 @@ createdAt, postedAt, postedGroups: [nama group], note
 - `group: "THREADS"` → Threads API (container → publish, teks ≤500, 1 hashtag). `group` ada "PAGE" → Graph API `/{page}/photos` (poster dari repo data) atau `/feed`. Group lain (FB group) TIDAK disentuh.
 - Lepas post: kemas kini `status`, `postedAt` (ISO), `postedGroups` ["Threads"]/["Page"], `note` jika Gagal (3 cubaan). Anti-double: semak semula fail + KV `done:<id>` sebelum post.
 - KV `genqi-autopost` (id d50a50db…): `idx` (indeks path→sha/status/due), `th_tok` (token Threads terkini, refresh auto setiap 30 hari), `done:`/`try:`. Tukar token Threads manual → padam key `th_tok`.
-- Secrets (dashboard): GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID, FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY. Uji manual: `https://genqi-autopost.<sub>.workers.dev/run?k=RUN_KEY`.
+- Secrets (dashboard): GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID (pilihan, lalai "me"), FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY. Uji manual: `https://genqi-autopost.<sub>.workers.dev/run?k=RUN_KEY`.
 - Deploy: Cloudflare Workers Builds sambung repo ini, root `worker/`, auto deploy bila push `main`.
 
 ## Slot mingguan (7 hari, tiada cuti)
