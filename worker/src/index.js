@@ -15,6 +15,11 @@ export default {
       // uji satu post sahaja (abaikan masa & PLATFORMS): /test?k=..&id=<id>
       // uji satu slot Shopee: /sp?k=..&slot=11:00  (hari ini MYT; abaikan masa & suis)
       if (u.pathname === '/sp' && u.searchParams.get('slot')) return Response.json(await runShopee(env, u.searchParams.get('slot')));
+      // semak akaun token: /me?k=..
+      if (u.pathname === '/me') {
+        const who = async t => t ? (await (await fetch(`https://graph.threads.net/v1.0/me?fields=username&access_token=${encodeURIComponent(t)}`)).json()).username || 'token rosak' : 'tiada token';
+        return Response.json({ th: await who(await thToken(env)), sp: await who((await env.KV.get('th2_tok', 'json'))?.tok || env.THREADS2_TOKEN) });
+      }
       if (u.pathname === '/test' && u.searchParams.get('id')) return Response.json(await testOne(env, u.searchParams.get('id')));
     }
     return new Response('ok');
