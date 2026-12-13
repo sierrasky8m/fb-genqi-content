@@ -65,7 +65,9 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Lepas post: kemas kini `status`, `postedAt` (ISO), `postedGroups` ["Threads"]/["Page"], `note` jika Gagal (3 cubaan). Anti-double: semak semula fail + KV `done:<id>` sebelum post.
 - KV `genqi-autopost` (id d50a50db…): `idx` (indeks path→sha/status/due), `th_tok` (token Threads terkini, refresh auto setiap 30 hari), `done:`/`try:`. Tukar token Threads manual → padam key `th_tok`.
 - Secrets (dashboard): GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID (pilihan, lalai "me"), FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY. Uji manual: `https://genqi-autopost.<sub>.workers.dev/run?k=RUN_KEY`.
-- Deploy: Cloudflare Workers Builds sambung repo ini, root `worker/`, auto deploy bila push `main`.
+- Suis `PLATFORMS` (vars dalam wrangler.toml): "" = tak post (lalai), "th" / "pg" / "th,pg". Uji satu post: `/test?k=RUN_KEY&id=<id>` (abaikan masa & suis).
+- Deploy: Cloudflare Workers Builds sambung repo ini, root `worker/`, auto deploy bila push `main`. URL: https://genqi-autopost.sierrasystem.workers.dev
+- FB_PAGE_ID Terapis Faizal = 1677506742318227. Meta app "Sierra Wellness Autopost" (id 1158614137148803, use case Threads + Pages, Unpublished/dev mode).
 
 ## Slot mingguan (7 hari, tiada cuti)
 | Hari | Masa | Kumpulan | Jenis konten |

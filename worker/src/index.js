@@ -10,9 +10,10 @@ export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(run(env).catch(e => console.log('run err', e.stack || e))); },
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.pathname === '/run' && env.RUN_KEY && u.searchParams.get('k') === env.RUN_KEY) {
-      const log = await run(env);
-      return Response.json(log);
+    if (env.RUN_KEY && u.searchParams.get('k') === env.RUN_KEY) {
+      if (u.pathname === '/run') return Response.json(await run(env));
+      // uji satu post sahaja (abaikan masa & PLATFORMS): /test?k=..&id=<id>
+      if (u.pathname === '/test' && u.searchParams.get('id')) return Response.json(await testOne(env, u.searchParams.get('id')));
     }
     return new Response('ok');
   }
@@ -23,8 +24,9 @@ async function run(env) {
   const log = [];
   await refreshThreadsToken(env, log);
   const idx = await syncIndex(env, log);
+  const on = String(env.PLATFORMS || '').split(',').map(x => x.trim());   // "th,pg" ; kosong = tak post apa-apa
   const now = Date.now();
-  const due = Object.values(idx).filter(p => p.st === 'Belum' && p.due && p.due <= now && now - p.due <= MAX_LATE_MIN * 60000)
+  const due = Object.values(idx).filter(p => p.st === 'Belum' && on.includes(p.kind) && p.due && p.due <= now && now - p.due <= MAX_LATE_MIN * 60000)
     .sort((a, b) => a.due - b.due);
   // satu post setiap platform setiap run
   const seen = new Set();
@@ -34,6 +36,16 @@ async function run(env) {
     log.push(await handle(env, idx, p));
   }
   return log;
+}
+
+async function testOne(env, id) {
+  const idx = (await env.KV.get('idx', 'json')) || {};
+  const path = `posts/${id}.json`;
+  const r = await getPost(env, path);
+  if (!r) return 'tak jumpa ' + path;
+  const s = summarize(path, r.sha, r.post);
+  if (!s.kind) return 'bukan THREADS/PAGE';
+  return handle(env, idx, s);
 }
 
 // ---------- indeks (KV) ----------
