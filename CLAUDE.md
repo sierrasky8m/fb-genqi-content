@@ -59,6 +59,14 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Report Threads sekali sehari (run 21:59) sahaja.
 - UI: suis platform `Facebook | Threads` di bawah header (`PLAT`, localStorage `fg_plat`). Kelas `.fbOnly` / `.thOnly`; JANGAN campur kandungan FB & Threads dalam satu paparan. Pratonton Threads disimpan dalam `fg_pv_th` (FB kekal `fg_pv`). Senarai tapis ikut platform; mod Threads tunjuk ringkasan `thSum`; Tetapan → Jadual slot tunjuk `TH_SLOTS`.
 
+## Worker auto-post (Threads + FB Page) — `worker/`
+- Cloudflare Worker `genqi-autopost`, Cron `*/10 * * * *`. Ambil post `Belum` yang tarikh+slot (MYT) dah sampai, lewat ≤3 jam (lebih = langkau). Satu post setiap platform setiap run.
+- `group: "THREADS"` → Threads API (container → publish, teks ≤500, 1 hashtag). `group` ada "PAGE" → Graph API `/{page}/photos` (poster dari repo data) atau `/feed`. Group lain (FB group) TIDAK disentuh.
+- Lepas post: kemas kini `status`, `postedAt` (ISO), `postedGroups` ["Threads"]/["Page"], `note` jika Gagal (3 cubaan). Anti-double: semak semula fail + KV `done:<id>` sebelum post.
+- KV `genqi-autopost` (id d50a50db…): `idx` (indeks path→sha/status/due), `th_tok` (token Threads terkini, refresh auto setiap 30 hari), `done:`/`try:`. Tukar token Threads manual → padam key `th_tok`.
+- Secrets (dashboard): GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID, FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY. Uji manual: `https://genqi-autopost.<sub>.workers.dev/run?k=RUN_KEY`.
+- Deploy: Cloudflare Workers Builds sambung repo ini, root `worker/`, auto deploy bila push `main`.
+
 ## Slot mingguan (7 hari, tiada cuti)
 | Hari | Masa | Kumpulan | Jenis konten |
 |---|---|---|---|
@@ -127,6 +135,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-13: Worker auto-post Threads + FB Page. Fail: worker/src/index.js, worker/wrangler.toml, CLAUDE.md. Belum: deploy, secrets Meta/GitHub, ujian, matikan task "Threads post HH:00", report harian.
 - 2026-12-12: Versi 39 / Shopee v13. Slot 07:00 jadi Organik (3 Affiliate + 6 Organik). Slot hari yang dah diisi kekal dengan jenis asal. Fail: shopee/index.html, sw.js (fg-v39), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 38 / Shopee v12. Buang slot 17:00 (9 post sehari); kiraan & teks ikut SLOTS (NA/NO). Fail: shopee/index.html, sw.js (fg-v38), index.html (VERSION), CLAUDE.md.
 - 2026-12-12: Versi 37 / Shopee v11. Butang Salin link dipindah ke editor slot Affiliate (atas Simpan), tunjuk nama produk dirancang; dibuang dari rancangan mingguan. Fail: shopee/index.html, sw.js (fg-v37), index.html (VERSION), CLAUDE.md.
