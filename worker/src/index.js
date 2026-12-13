@@ -13,6 +13,8 @@ export default {
     if (env.RUN_KEY && u.searchParams.get('k') === env.RUN_KEY) {
       if (u.pathname === '/run') return Response.json(await run(env));
       // uji satu post sahaja (abaikan masa & PLATFORMS): /test?k=..&id=<id>
+      // uji satu slot Shopee: /sp?k=..&slot=11:00  (hari ini MYT; abaikan masa & suis)
+      if (u.pathname === '/sp' && u.searchParams.get('slot')) return Response.json(await runShopee(env, u.searchParams.get('slot')));
       if (u.pathname === '/test' && u.searchParams.get('id')) return Response.json(await testOne(env, u.searchParams.get('id')));
     }
     return new Response('ok');
@@ -35,6 +37,7 @@ async function run(env) {
     seen.add(p.kind);
     log.push(await handle(env, idx, p));
   }
+  if (on.includes('sp')) log.push(await runShopee(env, null));
   return log;
 }
 
@@ -140,15 +143,91 @@ async function postThreads(env, p) {
 
 // tukar token long-lived setiap ~30 hari (luput 60 hari)
 async function refreshThreadsToken(env, log) {
-  const k = await env.KV.get('th_tok', 'json');
+  await refreshTok(env, log, 'th_tok', env.THREADS_TOKEN);
+  await refreshTok(env, log, 'th2_tok', env.THREADS2_TOKEN);   // Setup Padu
+}
+async function refreshTok(env, log, key, seed) {
+  const k = await env.KV.get(key, 'json');
   if (k && Date.now() - k.at < 30 * 86400000) return;
-  const tok = k ? k.tok : env.THREADS_TOKEN;
+  const tok = k ? k.tok : seed;
   if (!tok) return;
   const r = await fetch(`https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(tok)}`);
   const j = await r.json().catch(() => ({}));
-  if (j.access_token) { await env.KV.put('th_tok', JSON.stringify({ tok: j.access_token, at: Date.now() })); log.push('token Threads diperbaharui'); }
-  else if (!k) await env.KV.put('th_tok', JSON.stringify({ tok, at: Date.now() - 29 * 86400000 })); // token baru (<24j): cuba esok
-  else log.push('refresh token gagal: ' + JSON.stringify(j).slice(0, 200));
+  if (j.access_token) { await env.KV.put(key, JSON.stringify({ tok: j.access_token, at: Date.now() })); log.push(key + ' diperbaharui'); }
+  else if (!k) await env.KV.put(key, JSON.stringify({ tok, at: Date.now() - 29 * 86400000 })); // token baru (<24j): cuba esok
+  else log.push(key + ' refresh gagal: ' + JSON.stringify(j).slice(0, 200));
+}
+
+// ---------- Shopee / Threads Setup Padu ----------
+// fail: shopee/days/<YYYY-MM-DD>.json {date, slots:{"HH:MM":{kind,parts:[3],status,posted,url,postedAt,note,updatedAt,ids?}}}
+function mytNow() { return new Date(Date.now() + 8 * 3600000); }
+const cps = t => [...String(t)].length;
+function spCheck(sl) {
+  const parts = (sl.parts || []).map(x => String(x || '').trim());
+  const err = [];
+  parts.forEach((t, i) => {
+    if (cps(t) > 500) err.push(`bahagian ${i + 1} > 500 aksara`);
+    if ((t.match(/https?:\/\//g) || []).length > 5) err.push(`bahagian ${i + 1} > 5 link`);
+  });
+  if (!parts[0]) err.push('post utama kosong');
+  if (sl.kind === 'A' && !parts.some(t => /shopee|shp\.ee/i.test(t))) err.push('Affiliate tiada link Shopee');
+  return { parts, err };
+}
+async function runShopee(env, force) {
+  const tok = (await env.KV.get('th2_tok', 'json'))?.tok || env.THREADS2_TOKEN;
+  if (!tok) return 'sp: tiada THREADS2_TOKEN';
+  const d = mytNow(), day = d.toISOString().slice(0, 10);
+  const path = `shopee/days/${day}.json`;
+  const r = await getPost(env, path);
+  if (!r) return 'sp: tiada ' + path;
+  const nowMin = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const slots = Object.keys(r.post.slots || {}).sort();
+  const key = force || slots.find(k => {
+    const s = r.post.slots[k]; if (!s || s.status !== 'Belum') return false;
+    const [h, m] = k.split(':').map(Number), late = nowMin - (h * 60 + m);
+    return late >= 0 && late <= MAX_LATE_MIN;
+  });
+  if (!key) return 'sp: tiada slot';
+  const sl = r.post.slots[key];
+  if (!sl) return 'sp: slot ' + key + ' tiada';
+  if (sl.status !== 'Belum') return `sp ${key}: dah ${sl.status}`;
+  const { parts, err } = spCheck(sl);
+  const ids = Array.isArray(sl.ids) ? sl.ids.slice() : [];
+  let posted = +sl.posted || 0, note = '', status = 'Belum';
+  if (err.length) { status = 'Gagal'; note = 'Worker: ' + err.join('; '); }
+  else {
+    const base = `https://graph.threads.net/v1.0/${env.THREADS2_USER_ID || 'me'}`;
+    for (let i = posted; i < 3; i++) {
+      const lk = `sp:${day}:${key}:${i}`;
+      let id = await env.KV.get(lk);           // dah post sebelum ini tapi commit gagal
+      if (!id && parts[i]) {
+        try {
+          const prm = { media_type: 'TEXT', text: parts[i], access_token: tok };
+          const prev = ids[i - 1] || ids.filter(Boolean).slice(-1)[0];
+          if (i > 0 && prev) prm.reply_to_id = prev;
+          const c = await jpost(`${base}/threads`, prm);
+          await sleep(3000);
+          id = (await jpost(`${base}/threads_publish`, { creation_id: c.id, access_token: tok })).id;
+          await env.KV.put(lk, id, { expirationTtl: 7 * 86400 });
+        } catch (e) { note = `Worker: bahagian ${i + 1} gagal — ${e.message}`.slice(0, 300); status = 'Gagal'; break; }
+      }
+      ids[i] = id || null; posted = i + 1;
+    }
+    if (status !== 'Gagal') {
+      status = 'Dah post';
+      try { const j = await (await fetch(`https://graph.threads.net/v1.0/${ids[0]}?fields=permalink&access_token=${encodeURIComponent(tok)}`)).json(); sl.url = j.permalink || sl.url; } catch {}
+    }
+  }
+  const upd = { status, posted, ids, postedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  if (note) upd.note = note;
+  // simpan slot ini sahaja; konflik → baca semula & cuba lagi
+  let cur = r;
+  for (let t = 0; t < 3; t++) {
+    cur.post.slots[key] = { ...cur.post.slots[key], ...upd, url: sl.url || cur.post.slots[key].url || '' };
+    if (await putPost(env, path, cur.post, cur.sha, `Shopee: ${status} ${day} ${key} (worker)`)) return `sp ${key}: ${status} ${posted}/3${note ? ' ' + note : ''}`;
+    cur = await getPost(env, path); if (!cur) break;
+  }
+  return `sp ${key}: ${status} (commit gagal)`;
 }
 
 // ---------- FB Page ----------

@@ -65,7 +65,8 @@ createdAt, postedAt, postedGroups: [nama group], note
 - Lepas post: kemas kini `status`, `postedAt` (ISO), `postedGroups` ["Threads"]/["Page"], `note` jika Gagal (3 cubaan). Anti-double: semak semula fail + KV `done:<id>` sebelum post.
 - KV `genqi-autopost` (id d50a50db…): `idx` (indeks path→sha/status/due), `th_tok` (token Threads terkini, refresh auto setiap 30 hari), `done:`/`try:`. Tukar token Threads manual → padam key `th_tok`.
 - Secrets (dashboard): GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID (pilihan, lalai "me"), FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY. Uji manual: `https://genqi-autopost.<sub>.workers.dev/run?k=RUN_KEY`.
-- Suis `PLATFORMS` (vars dalam wrangler.toml): "" = tak post (lalai), "th" / "pg" / "th,pg". Uji satu post: `/test?k=RUN_KEY&id=<id>` (abaikan masa & suis).
+- Suis `PLATFORMS` (vars dalam wrangler.toml): "" = tak post, "th" Sierra Wellness, "pg" Page, "sp" Threads Setup Padu (Shopee). Gabung dengan koma.
+- Setup Padu (`sp`): baca `shopee/days/<hari ini MYT>.json`, satu slot `Belum` yang masanya sampai (lewat ≤3j) setiap run; semakan sama seperti app (≤500 code point, ≤5 link, Affiliate wajib link Shopee — gagal = status Gagal tanpa post). Post utama → reply Komen 1 → reply kepada Komen 1 dengan Komen 2 (`reply_to_id`). Simpan `posted`, `ids` (id media setiap bahagian, medan tambahan), `url` (permalink), `postedAt`. KV `sp:<hari>:<slot>:<i>` elak post semula bahagian yang berjaya. Token: secret `THREADS2_TOKEN` (KV `th2_tok`, refresh auto). Uji: `/sp?k=RUN_KEY&slot=HH:MM`. Uji satu post: `/test?k=RUN_KEY&id=<id>` (abaikan masa & suis).
 - Deploy: Cloudflare Workers Builds sambung repo ini, root `worker/`, auto deploy bila push `main`. URL: https://genqi-autopost.sierrasystem.workers.dev
 - FB_PAGE_ID Terapis Faizal = 1677506742318227. Meta app "Sierra Wellness Autopost" (id 1158614137148803, use case Threads + Pages, Unpublished/dev mode).
 
