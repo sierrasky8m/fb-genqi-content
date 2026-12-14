@@ -19,4 +19,4 @@ GRAPH_VER = "v27.0"
 PLATFORMS = "th,pg,sp"   # "th" = Threads, "pg" = Page, "th,pg" = kedua-dua. Kosong = tak post.
 
 # Secrets (Dashboard → Worker → Settings → Variables and Secrets, jenis Secret):
-# GITHUB_TOKEN, THREADS_TOKEN, FB_PAGE_TOKEN, RUN_KEY  (THREADS_USER_ID pilihan)
+# GITHUB_TOKEN, THREADS_TOKEN, FB_PAGE_TOKEN, RUN_KEY, ANTHROPIC_API_KEY (untuk /gen)  (THREADS_USER_ID pilihan)
