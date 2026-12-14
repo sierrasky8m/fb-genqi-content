@@ -140,6 +140,8 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 Tampal token dalam tab Tetapan app.
 
 ## Rekod tugasan
+- 2026-12-14: Worker Shopee: ralat Threads semasa post (cth "An unknown error has occurred") kini cuba semula run seterusnya, Gagal selepas 3 cubaan (KV sptry:<hari>:<slot>); slot kekal Belum. Fail: worker/src/index.js, CLAUDE.md.
+- 2026-12-14: Versi 47 / Shopee v21. UNDUR v20 (Jana dengan Claude): Faizal tak nak bayar API. Butang Salin prompt ChatGPT dipulihkan; Worker /gen & package.json dibuang. Fail: shopee/index.html, worker/*, sw.js (fg-v47), index.html (VERSION), CLAUDE.md.
 - 2026-12-14: Versi 45 / Shopee v19. Prompt ChatGPT: jawapan dalam SATU code block (butang Copy ChatGPT). Kotak Waktu/Jenis/Konten sama saiz (appearance:none, 44px). Fail: shopee/index.html, sw.js (fg-v45), index.html (VERSION), CLAUDE.md.
 - 2026-12-14: Versi 44 / Shopee v18. Jenis konten SC/AW/CD/CV + butang Salin prompt ChatGPT dalam editor slot. Fail: shopee/index.html, sw.js (fg-v44), index.html (VERSION), CLAUDE.md.
 - 2026-12-13: Versi 43 / Shopee v17. Rawak: Affiliate tak boleh bersebelahan. Fail: shopee/index.html, sw.js (fg-v43), index.html (VERSION), CLAUDE.md.

@@ -214,17 +214,21 @@ async function runShopee(env, force) {
           await sleep(3000);
           id = (await jpost(`${base}/threads_publish`, { creation_id: c.id, access_token: tok })).id;
           await env.KV.put(lk, id, { expirationTtl: 7 * 86400 });
-        } catch (e) { note = `Worker: bahagian ${i + 1} gagal — ${e.message}`.slice(0, 300); status = 'Gagal'; break; }
+        } catch (e) { // ralat sementara Threads: cuba lagi run seterusnya (10 min), Gagal selepas MAX_TRY
+          const tk = `sptry:${day}:${key}`, n = (+(await env.KV.get(tk)) || 0) + 1;
+          await env.KV.put(tk, String(n), { expirationTtl: 86400 });
+          status = n >= MAX_TRY ? 'Gagal' : 'Belum';
+          note = `Worker: bahagian ${i + 1} gagal (cubaan ${n}/${MAX_TRY}) — ${e.message}`.slice(0, 300); break;
+        }
       }
       ids[i] = id || null; posted = i + 1;
     }
-    if (status !== 'Gagal') {
+    if (!note) {
       status = 'Dah post';
       try { const j = await (await fetch(`https://graph.threads.net/v1.0/${ids[0]}?fields=permalink&access_token=${encodeURIComponent(tok)}`)).json(); sl.url = j.permalink || sl.url; } catch {}
     }
   }
-  const upd = { status, posted, ids, postedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-  if (note) upd.note = note;
+  const upd = { status, posted, ids, postedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), note };
   // simpan slot ini sahaja; konflik → baca semula & cuba lagi
   let cur = r;
   for (let t = 0; t < 3; t++) {
