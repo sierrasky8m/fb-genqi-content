@@ -1,18 +1,15 @@
 // SIERRA WELLNESS auto-post: THREADS + FB PAGE (Cron). FB GROUP tidak disentuh.
-// Secrets: ANTHROPIC_API_KEY (untuk /gen), GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID, FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY (pilihan)
+// Secrets: GITHUB_TOKEN, THREADS_TOKEN, THREADS_USER_ID, FB_PAGE_TOKEN, FB_PAGE_ID, RUN_KEY (pilihan)
 // KV: KV  (idx = indeks post, th_tok = token Threads terkini, done:<id>, try:<id>)
 
 const MAX_LATE_MIN = 180;   // lewat >3 jam = langkau (elak lambak post lama)
 const MAX_FETCH = 35;       // had muat fail baru setiap run (had subrequest)
 const MAX_TRY = 3;          // cuba 3 run sebelum tanda Gagal
 
-import { handleGen } from './gen.js';
-
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(run(env).catch(e => console.log('run err', e.stack || e))); },
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.pathname === '/gen') return handleGen(req, env);   // jana konten Shopee dengan Claude (app shopee/)
     if (env.RUN_KEY && u.searchParams.get('k') === env.RUN_KEY) {
       if (u.pathname === '/run') return Response.json(await run(env));
       // uji satu post sahaja (abaikan masa & PLATFORMS): /test?k=..&id=<id>
